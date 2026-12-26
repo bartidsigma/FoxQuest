@@ -1,0 +1,111 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>FoxQuest</title>
+<meta name="claude:search" content="Dzienny dashboard z zadaniami jako misjami. Ustawiasz samopoczucie w procentach, lis pokazuje nastrój, a liczba misji dopasowuje się do energii.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* cyberpunk: czerń, neonowy błękit (--go) i róż (--fox); zmiana tych zmiennych przemalowuje całość */
+:root{--bg:#000;--card:#08080d;--ink:#eefaff;--mut:#8fa3b8;--line:#1d2a44;--go:#00e5ff;--fox:#ff2bd6;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:18px;display:grid;gap:16px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0}h1{font-size:clamp(1.7rem,5vw,2.6rem)}h2{font-size:1.15rem;margin-bottom:10px}
+section,form.box,details{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 8px 28px rgb(27 60 80/.09)}
+#auth{max-width:420px;padding-top:12vh}
+.hero{display:flex;flex-wrap:wrap-reverse;align-items:flex-end;justify-content:space-between;gap:8px 20px;background:linear-gradient(var(--sky),var(--card))}
+.hero>div:first-child{flex:1 1 240px}.hero #fox{flex:1 1 220px;max-width:330px;margin:auto}svg{display:block;width:100%}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+input,button,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);max-width:100%}
+input:not([type=range]),textarea{width:100%;margin-bottom:10px}input[type=range]{width:100%;accent-color:var(--fox)}
+:focus-visible{outline:3px solid var(--fox);outline-offset:2px}
+button{cursor:pointer}button.main{background:var(--go);border-color:var(--go);color:var(--bg);font-weight:600}
+.scale{display:flex;justify-content:space-between;color:var(--mut);font-size:.85rem}#pv{color:var(--fox);float:right}
+ul{list-style:none;padding:0;margin:0}li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+li span{flex:1;overflow-wrap:anywhere}li small{display:block;color:var(--mut)}li.done span{text-decoration:line-through;opacity:.55}
+li button{min-width:42px;border-radius:30px}
+progress{width:100%;height:8px;accent-color:var(--fox)}p{margin:8px 0;color:var(--mut)}[hidden]{display:none!important}
+section,form.box,details{border:1px solid var(--line);box-shadow:0 0 18px rgb(0 229 255/.12)}
+.hero{background:linear-gradient(135deg,#001820,#000 45%,#1c0018);border-color:var(--fox);box-shadow:0 0 24px rgb(255 43 214/.3)}
+h1{text-shadow:0 0 14px var(--go)}h2{color:var(--go)}button.main{box-shadow:0 0 14px rgb(0 229 255/.55)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.grid button{padding:6px 0;min-height:52px;line-height:1.2}
+.grid small{display:block;font-size:.68rem;color:var(--mut)}.grid .now{border-color:var(--go)}.grid .has small{color:var(--fox)}.grid .sel{border-color:var(--fox);box-shadow:0 0 10px var(--fox)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.bar h2{margin:0}
+</style></head><body>
+<main id="auth"><form class="box" id="af"><h1>FoxQuest</h1><p id="ah"></p>
+<input id="user" placeholder="Nazwa gracza" required><input id="pass" type="password" placeholder="Hasło" minlength="4" required>
+<button class="main" id="ab"></button></form></main>
+<main id="app" hidden>
+<section class="hero"><div><h1 id="title"></h1><p id="say"></p><p id="lvl"></p></div><div id="fox"></div></section>
+<section><h2>Jak się dziś czujesz? <b id="pv"></b></h2><input type="range" id="mood" min="0" max="100" step="5" aria-label="Samopoczucie w procentach"><div class="scale"><span>Zwinięty w kłębek</span><span>Pełen energii</span></div></section>
+<div class="cols">
+<section><h2>Misje na dziś</h2><progress id="bar" max="1" value="0"></progress><ul id="today"></ul></section>
+<section><h2>Nowe zadanie</h2><form id="tf"><input id="tn" placeholder="Co masz do zrobienia?" required><input id="td" type="date" aria-label="Deadline (opcjonalny)"><p>Data jest opcjonalna.</p><button class="main">Dodaj zadanie</button></form></section>
+</div>
+<section><div class="bar"><button id="prev" aria-label="Poprzedni miesiąc">‹</button><h2 id="mon"></h2><button id="next" aria-label="Następny miesiąc">›</button></div>
+<div class="grid" id="cal"></div><p id="sd"></p><ul id="dl"></ul></section>
+<section><h2>Dziennik zadań</h2><ul id="all"></ul></section>
+<details><summary>Ustawienia i aktualizacje</summary>
+<p>Wersja: <span id="ver"></span></p><input id="repo" aria-label="Repozytorium GitHub">
+<button id="upd" class="main">Sprawdź aktualizację</button> <button id="out">Wyloguj</button><p id="um"></p>
+<p>Przenoszenie danych między urządzeniami:</p><textarea id="io" rows="3"></textarea><button id="exp">Eksportuj</button> <button id="imp">Importuj</button></details>
+</main>
+<script src="fox.js"></script>
+<script>
+const VERSION='__VER__';              // GitHub Actions wpisuje tu numer wersji
+const $=id=>document.getElementById(id), KEY='foxquest';
+let db={tasks:[],moods:{},repo:'bartidsigma/FoxQuest'};
+// dane spod starej nazwy przenosimy, żeby zmiana nazwy niczego nie skasowała
+try{const old=localStorage.getItem('side'+'quest');Object.assign(db,JSON.parse(localStorage.getItem(KEY)||old));if(db.repo==='bartidsigma/Side'+'Quest')db.repo='bartidsigma/FoxQuest'}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+// data lokalna, nie UTC: inaczej po północy w Polsce byłby jeszcze "wczoraj"
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// hasła nie zapisujemy, tylko jego skrót z losową solą
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function authView(){$('ah').textContent=db.acc?'Zaloguj się, żeby wrócić na szlak.':'Załóż konto na tym urządzeniu.';$('ab').textContent=db.acc?'Zaloguj się':'Utwórz konto';if(db.acc)$('user').value=db.acc.user}
+$('af').onsubmit=async e=>{e.preventDefault();const u=$('user').value.trim(),salt=db.acc?db.acc.salt:String(Math.random());
+ const h=await hash(salt+$('pass').value);
+ if(!db.acc){db.acc={user:u,salt,h};save()}else if(u!==db.acc.user||h!==db.acc.h){$('ah').textContent='Zła nazwa lub hasło.';return}
+ $('pass').value='';$('auth').hidden=true;$('app').hidden=false;render()};
+function row(t,del){const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('small');
+ li.className=t.done?'done':'';b.textContent=t.done?'✓':'○';b.ariaLabel=t.done?'Cofnij':'Ukończ';b.onclick=()=>{t.done=t.done?null:day();save();render()};
+ s.textContent=t.name;i.textContent=t.due?(t.due<day()&&!t.done?'Po terminie: ':'Termin: ')+t.due.split('-').reverse().join('.'):'Bez terminu';s.append(i);li.append(b,s);
+ if(del){const x=document.createElement('button');x.textContent='Usuń';x.onclick=()=>{db.tasks=db.tasks.filter(y=>y!==t);save();render()};li.append(x)}return li}
+function render(){const d=day(),m=db.moods[d],open=db.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=db.tasks.filter(t=>t.done===d);
+ const cap=m==null?0:1+Math.floor(Math.min(m,99)/20);          // co 20% energii = 1 misja więcej
+ const urgent=open.filter(t=>t.due&&t.due<=d).length;                 // pilne pokazujemy nawet w słaby dzień
+ const list=m==null?[]:[...done,...open.slice(0,Math.max(cap-done.length,urgent,0))];
+ const names=['Wyprawa regeneracyjna','Spokojny patrol','Leśny zwiad','Wielka wyprawa','Legendarny rajd'];
+ $('title').textContent=m==null?`Cześć, ${db.acc.user}`:names[cap-1];
+ $('say').textContent=m==null?'Ustaw suwak, a lis przygotuje dzisiejszy quest.':list.length&&list.every(t=>t.done)?'Quest ukończony. Dobra robota!':m<40?'Dziś małe kroki też się liczą.':'Ruszamy na szlak!';
+ const xp=db.tasks.filter(t=>t.done).length*10;$('lvl').textContent=`Poziom ${1+Math.floor(xp/50)}, ${xp} XP`;
+ $('fox').innerHTML=fox(m);$('mood').value=m??50;$('pv').textContent=m==null?'':m+'%';
+ $('bar').max=list.length||1;$('bar').value=list.filter(t=>t.done).length;
+ $('today').replaceChildren(...list.map(t=>row(t)));if(!list.length)$('today').innerHTML=`<li>${m==null?'Najpierw ustaw samopoczucie.':'Brak zadań. Dodaj pierwsze.'}</li>`;
+ $('all').replaceChildren(...[...open,...db.tasks.filter(t=>t.done)].map(t=>row(t,true)));
+ $('repo').value=db.repo;$('ver').textContent=VERSION.startsWith('__')?'testowa':VERSION;cal()}
+let view=new Date(),sel=day();view.setDate(1);
+function cal(){const y=view.getFullYear(),m=view.getMonth();
+ $('mon').textContent=view.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
+ const cells=['pn','wt','śr','cz','pt','so','nd'].map(n=>Object.assign(document.createElement('small'),{textContent:n}));
+ for(let i=0;i<(view.getDay()+6)%7;i++)cells.push(document.createElement('span')); // tydzień od poniedziałku
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const k=day(new Date(y,m,n)),c=db.tasks.filter(t=>t.due===k&&!t.done).length,b=document.createElement('button');
+  b.className=[k===day()&&'now',k===sel&&'sel',c&&'has'].filter(Boolean).join(' ');b.textContent=n;
+  b.append(Object.assign(document.createElement('small'),{textContent:c?'● '+c:db.moods[k]!=null?db.moods[k]+'%':''}));
+  b.onclick=()=>{sel=k;cal()};cells.push(b)}
+ $('cal').replaceChildren(...cells);
+ const list=db.tasks.filter(t=>t.due===sel||t.done===sel);
+ $('sd').textContent=sel.split('-').reverse().join('.')+(db.moods[sel]!=null?`, samopoczucie ${db.moods[sel]}%`:'')+(list.length?'':': brak zadań');
+ $('dl').replaceChildren(...list.map(t=>row(t)))}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);cal()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);cal()};
+$('mood').oninput=e=>{db.moods[day()]=+e.target.value;save();render()};
+$('tf').onsubmit=e=>{e.preventDefault();db.tasks.push({name:$('tn').value.trim(),due:$('td').value,done:null});save();e.target.reset();render()};
+$('repo').onchange=e=>{db.repo=e.target.value.trim();save()};
+$('out').onclick=()=>{$('app').hidden=true;$('auth').hidden=false;authView()};
+$('exp').onclick=()=>{$('io').value=JSON.stringify({tasks:db.tasks,moods:db.moods});$('io').select()};
+$('imp').onclick=()=>{try{const x=JSON.parse($('io').value);if(!Array.isArray(x.tasks))throw 0;db.tasks=x.tasks;db.moods=x.moods||{};save();render();$('um').textContent='Zaimportowano.'}catch(e){$('um').textContent='Wklej cały wyeksportowany tekst.'}};
+$('upd').onclick=async()=>{const say=t=>$('um').textContent=t,apk=window.Capacitor?.isNativePlatform?.(),exe=navigator.userAgent.includes('Electron');
+ if(!apk&&!exe){location.replace(location.pathname+'?v='+Date.now());return} // w przeglądarce wystarczy przeładować
+ say('Sprawdzam…');try{const r=await fetch(`https://api.github.com/repos/${db.repo}/releases/latest`);if(!r.ok)throw 0;const rel=await r.json();
+ if(rel.tag_name==='v'+VERSION)return say('Masz najnowszą wersję.');
+ const a=rel.assets.find(a=>a.name.endsWith(apk?'.apk':'.exe'));if(!a)throw 0;say('Pobieram '+rel.tag_name+'. Zainstaluj pobrany plik.');window.open(a.browser_download_url,'_blank')}
+ catch(e){say('Nie udało się. Sprawdź internet, nazwę repozytorium i czy jest publiczne.')}};
+authView();
+</script></body></html>
