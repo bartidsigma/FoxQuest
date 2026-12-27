@@ -11,17 +11,18 @@ function fox(m, headphones=false, pose){
  const leg=(x,far,d)=>{const anim=(cls,y)=>pose==='walk'?`class="${cls}" style="transform-origin:${x}px ${y}px;animation-delay:${d}s"`:'';
   return `<g ${anim('fq-hip',128)}>${P(`M${x-10} 122Q${x-11} 144 ${x-4} 157L${x+4} 157Q${x+7} 140 ${x+11} 122Z`,far?S:F)}<g ${anim('fq-knee',153)}>${P(`M${x-4} 149L${x-3} 172Q${x-4} 178 ${x+3} 177H${x+10}Q${x+12} 171 ${x+4} 170V149Z`,far?'#140b08':K)}${line(`M${x+3} 177v-3M${x+7} 177v-3`,'#6b4a3d',.8)}</g></g>`};
  const closed=pose==='sleep'||pose==='pet';
- const eye=(x,y,s)=>closed ? line(`M${x-7*s} ${y}q${7*s} ${(pose==='pet'?-6:5)*s} ${14*s} -1`,K,2.4)
-  : `<g class="fq-blink" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${s})">${P('M-8 1Q-2 -8 8 -3Q3 6 -8 1Z','#e89a17',`stroke="${K}" stroke-width="1.8"`)}<ellipse cx="1" cy="-1" rx="1.7" ry="4.2" fill="#0d0704"/><circle cx="3" cy="-3" r="1.3" fill="#fff"/></g></g>`;
- const head = P('M175 57Q181 30 201 17Q207 40 194 68Z',S)+P('M188 32Q193 22 201 17Q204 27 202 35Q196 29 188 32Z',K)
-  + P('M145 68Q135 36 147 15Q170 28 174 58Z',F)+P('M151 60Q144 42 149 27Q164 38 167 56Z','#4a2a1e')+line('M153 57q-3-12 0-21M159 57q-1-9-4-17M164 57q-2-7-6-12',C,1.3)+P('M141 33Q141 22 147 15Q156 20 161 28Q149 26 141 33Z',K)
-  + P('M141 90C138 64 154 52 172 53C188 54 196 68 204 80L229 93Q234 99 227 103L205 110C192 121 166 123 150 112Z',F)
-  + P('M141 90Q158 102 176 97Q190 90 200 93L230 99Q229 103 224 104L205 110C192 121 166 123 150 112L134 115L145 104L134 103Z',C)
-  + line('M189 84Q204 92 222 95','#7c300c',2,'opacity=".6"')+fur(148,66,164,52,190,63,11,-6,-3)+fur(145,86,142,100,156,110,8,-7,4)
-  + eye(178,79,1)+eye(197,78,.65)
-  + P('M222 92Q233 92 233 98Q231 104 225 102Q220 97 222 92Z','#140b08')+'<circle cx="227" cy="95" r="1.3" fill="#8a7a74"/>'
-  + line('M229 103Q222 109 211 107','#5b3426',1.4)+line('M212 101q14 4 24 13M209 104q10 8 15 19M210 99q16-1 27 3','#fff',.7,'opacity=".8"')
-  + '<g fill="#5b3426"><circle cx="212" cy="101" r=".9"/><circle cx="208" cy="103" r=".9"/><circle cx="216" cy="103" r=".9"/></g>'
+ // słodkie oko: duże i okrągłe, ciemne, z dwoma błyskami, bez płaskiej powieki (to ona dawała senny wzrok)
+ const eye=(x,y,s)=>closed ? line(`M${x-9*s} ${y+2}q${9*s} ${(pose==='pet'?-10:7)*s} ${18*s} 0`,K,3)
+  : `<g class="fq-blink" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="9" ry="11" fill="${K}"/><ellipse cy="4" rx="6" ry="5" fill="#8a4a1c"/><circle cx="3" cy="-4" r="3.8" fill="#fff"/><circle cx="-3.5" cy="4" r="1.8" fill="#fff"/></g></g>`;
+ // krótki pyszczek i okrągłe policzki: proporcje jak u szczeniaka czytają się jako "słodkie"
+ const head = P('M175 57Q181 30 201 17Q209 42 196 68Z',S)+P('M188 32Q193 22 201 17Q204 27 202 35Q196 29 188 32Z',K)
+  + P('M143 70Q132 36 147 15Q172 28 176 58Z',F)+P('M150 61Q142 42 149 27Q166 38 169 56Z','#f4a6a0')+P('M141 33Q141 22 147 15Q156 20 161 28Q149 26 141 33Z',K)
+  + P('M140 88C138 64 154 51 176 52C198 53 208 68 208 83Q222 85 222 93Q222 99 214 101C208 114 192 121 174 120Q160 120 150 113L135 115L145 104L134 101Z',F)
+  + P('M141 90Q156 102 172 94Q184 84 196 94Q206 88 221 95Q220 100 214 101C208 114 192 121 174 120Q160 120 150 113L135 115L145 104L134 101Z',C)
+  + eye(175,81,1)+eye(198,79,.76)
+  + '<g fill="#ff7f8a" opacity=".55"><ellipse cx="164" cy="97" rx="8" ry="5"/><ellipse cx="204" cy="94" rx="4.5" ry="3.5"/></g>'
+  + P('M212 88Q221 87 222 91Q220 96 216 97Q211 94 212 88Z','#140b08')+'<circle cx="217" cy="90" r="1.4" fill="#fff" opacity=".8"/>'
+  + line('M216 97v3q-4 6-10 2M216 100q3 4 7 1','#5b3426',1.6)
   + (headphones ? line('M145 80C138 36 190 30 192 58','#00e5ff',6)+`<rect x="135" y="68" width="18" height="30" rx="9" fill="#07111d" stroke="#00e5ff" stroke-width="3"/><circle cx="144" cy="83" r="4" fill="#ff63d8"/>` : '');
  let body;
  if(pose==='walk') body = `<g class="fq-tail" style="transform-origin:74px 122px">${P('M76 112C52 100 14 100 4 138C0 158 12 172 26 169C34 150 56 146 84 138Z',F)}${P('M4 138C0 158 12 172 26 169Q28 160 38 152L26 154L30 144L16 150L18 139Z',C)}${fur(70,110,30,100,10,136,18,-10,6)}${fur(78,134,44,140,24,162,12,-9,6)}</g>`
