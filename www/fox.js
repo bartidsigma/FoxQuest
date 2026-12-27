@@ -1,5 +1,5 @@
 // Lis w osobnym pliku: korzysta z niego dashboard i okienko na pulpicie (jeden rysunek, dwa miejsca)
-function fox(m,withHeadphones=false){if(withHeadphones){const face=m==null?2:m<25?0:m<50?1:m<75?2:3;return \`<svg viewBox="0 0 240 190" role="img" aria-label="Fox companion" preserveAspectRatio="xMidYMax meet">
+function fox(m,withHeadphones=false){if(withHeadphones){const face=m==null?2:m<25?0:m<50?1:m<75?2:3;return `<svg viewBox="0 0 240 190" role="img" aria-label="Fox companion" preserveAspectRatio="xMidYMax meet">
 <ellipse cx="120" cy="177" rx="72" ry="7" fill="#00e5ff" opacity=".22"/>
 <g class="tail"><path d="M157 119 C196 124 211 93 193 68 C194 93 178 101 158 99Z" fill="#ee8a35" stroke="#a94d1d" stroke-width="2"/><path d="M193 68 Q211 81 206 101 Q196 94 187 101 Q195 86 193 68Z" fill="#fff4e6"/></g>
 <g class="walk-body">
@@ -31,7 +31,7 @@ function fox(m,withHeadphones=false){if(withHeadphones){const face=m==null?2:m<2
 <circle cx="73.5" cy="75" r="2" fill="#fff"/><circle cx="166.5" cy="75" r="2" fill="#fff"/>
 </g>
 <g class="tech-accessories"><path d="M111 104 L120 111 L129 104 L127 116 L120 122 L113 116Z" fill="#07111d" stroke="#00e5ff" stroke-width="2"/><circle cx="120" cy="113" r="2.5" fill="#ff63d8"/><path d="M84 49 L90 43 L96 49 L90 55Z" fill="#07111d" stroke="#ff63d8" stroke-width="2"/></g>
-</svg>\`}
+</svg>`}
  const lv=m==null?2:m<25?0:m<50?1:m<75?2:3, O='#d8651f',L='#ee8a35',C='#fff4e6',D='#2a1c18';
  const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, line=d=>p(d,'none',`stroke="${D}" stroke-width="3" stroke-linecap="round"`);
  const ear=p('M-36-10Q-38-36-30-52Q-12-40-6-24Z',O)+p('M-30-52q-5 8-5 17l15-7q-5-6-10-10z',D)+p('M-28-36l15 15-16 8z',C);
