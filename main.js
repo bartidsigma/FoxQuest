@@ -30,7 +30,7 @@ function startLocalServer(){
    });
   });
   server.once('error',reject);
-  server.listen(0,'127.0.0.1',()=>{
+  server.listen(0,'localhost',()=>{
    const address=server.address();
    // localhost is a Firebase Auth authorized domain by default.
    localOrigin='http://localhost:'+address.port+'/';
