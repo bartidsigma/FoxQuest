@@ -1,5 +1,5 @@
 // Lis w osobnym pliku: korzysta z niego dashboard i okienko na pulpicie (jeden rysunek, dwa miejsca)
-function fox(m){
+function fox(m,withHeadphones=false){
  const lv=m==null?2:m<25?0:m<50?1:m<75?2:3, O='#d8651f',L='#ee8a35',C='#fff4e6',D='#2a1c18';
  const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, line=d=>p(d,'none',`stroke="${D}" stroke-width="3" stroke-linecap="round"`);
  const ear=p('M-36-10Q-38-36-30-52Q-12-40-6-24Z',O)+p('M-30-52q-5 8-5 17l15-7q-5-6-10-10z',D)+p('M-28-36l15 15-16 8z',C);
@@ -18,4 +18,13 @@ function fox(m){
  else s=`<g class="tail">${p('M135 152C200 165 205 90 172 72C176 112 160 128 130 128Z',L)+p('M172 72q21 11 23 39q-12-4-19 3q2-22-4-42z',C)}</g>`
   +p('M62 156C58 110 74 78 102 76C142 78 168 128 152 156Z',O)+p('M78 92Q100 72 122 92Q122 132 100 142Q78 132 78 92Z',C)
   +paw(79)+(lv==3?`<g transform="rotate(48 116 122)">${paw(108)}</g>`:paw(106))+head(100,62,lv==3?9:0);
- return `<svg viewBox="0 0 210 170" role="img" aria-label="Lis">${snow}<g class="breathe">${s}</g></svg>`}
+ const headphones=withHeadphones?`<g class="fox-headphones" aria-hidden="true">
+  <path d="M57 69 C54 16 146 16 143 69" fill="none" stroke="#07111d" stroke-width="12" stroke-linecap="round"/>
+  <path d="M57 67 C55 20 145 20 143 67" fill="none" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/>
+  <rect x="49" y="58" width="17" height="30" rx="7" fill="#07111d" stroke="#00e5ff" stroke-width="3"/>
+  <rect x="134" y="58" width="17" height="30" rx="7" fill="#07111d" stroke="#00e5ff" stroke-width="3"/>
+  <rect x="53" y="64" width="9" height="18" rx="4" fill="#16b8d0"/>
+  <rect x="138" y="64" width="9" height="18" rx="4" fill="#16b8d0"/>
+  <path d="M57 67 C55 20 145 20 143 67" fill="none" stroke="#a8f8ff" stroke-width="1.5" opacity=".8"/>
+ </g>`:'';
+ return `<svg viewBox="0 0 210 170" role="img" aria-label="Lis">${snow}<g class="breathe">${s}</g>${headphones}</svg>`}
