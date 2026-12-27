@@ -142,17 +142,20 @@ jobs:
           path: FoxQuest.apk
           if-no-files-found: error
 
+  # APK publication is intentionally independent from the Windows EXE job.
+  # A Windows packaging failure must never block an Android release.
   release:
-    name: Publish release
-    needs: [apk, exe]
+    name: Publish Android APK
+    needs: [apk]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
         with:
-          merge-multiple: true
-      - uses: softprops/action-gh-release@v2
+          name: apk
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VER }}
           name: FoxQuest ${{ env.VER }}
-          files: |
-            FoxQuest.*
+          files: FoxQuest.apk
