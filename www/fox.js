@@ -6,7 +6,7 @@ function fox(m, headphones=false, pose){
  const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
  // noga obraca się wokół biodra; ciemna "skarpetka" to drugi, krótszy odcinek
  const leg=(x,col,cls)=>`<g class="${cls}" style="transform-origin:${x}px 136px"><path d="M${x} 136V168" stroke="${col}" stroke-width="15" stroke-linecap="round"/><path d="M${x} 157V168h4" fill="none" stroke="${D}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g>`;
- const eye=(x,y,r)=> pose==='sleep' ? `<path d="M${x-r} ${y}q${r} ${r} ${2*r} 0" fill="none" stroke="${D}" stroke-width="3" stroke-linecap="round"/>`
+ const eye=(x,y,r)=> pose==='pet' ? `<path d="M${x-r} ${y+3}q${r} ${-r-4} ${2*r} 0" fill="none" stroke="${D}" stroke-width="3" stroke-linecap="round"/>` : pose==='sleep' ? `<path d="M${x-r} ${y}q${r} ${r} ${2*r} 0" fill="none" stroke="${D}" stroke-width="3" stroke-linecap="round"/>`
   : `<g class="fq-blink" style="transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r+2}" fill="${D}"/><circle cx="${x+2}" cy="${y-3}" r="2.6" fill="#fff"/><circle cx="${x-2}" cy="${y+3}" r="1.2" fill="#fff"/></g>`;
  const head = P('M131 72Q122 30 134 24Q157 34 164 58Z',O)+P('M134 62Q131 41 137 35Q149 43 154 56Z','#ffc2b0')+P('M128 37Q127 26 134 24Q142 27 147 33Q137 31 128 37Z',D)
   + P('M172 57Q185 27 199 25Q207 37 196 73Z',O)+P('M180 57Q187 40 196 35Q199 47 192 64Z','#ffc2b0')+P('M187 33Q193 25 199 25Q203 30 202 39Q196 32 187 33Z',D)
@@ -22,7 +22,7 @@ function fox(m, headphones=false, pose){
   + leg(92,S,'fq-b')+leg(142,S,'fq-a')
   + `<g class="fq-bob"><ellipse cx="116" cy="129" rx="46" ry="29" fill="${O}"/>${P('M82 147Q116 166 156 140Q128 146 82 147Z',C)}</g>`
   + leg(82,O,'fq-a')+leg(134,O,'fq-b')+`<g class="fq-head">${head}</g>`;
- else if(pose==='sit') body = P('M92 170C72 150 90 104 135 98C165 100 172 140 162 170Z',O)+P('M135 112Q165 112 160 150Q152 170 140 165Q128 140 135 112Z',C)
+ else if(pose==='sit'||pose==='pet') body = P('M92 170C72 150 90 104 135 98C165 100 172 140 162 170Z',O)+P('M135 112Q165 112 160 150Q152 170 140 165Q128 140 135 112Z',C)
   + leg(142,O,'')+leg(160,S,'')+`<g class="fq-breathe">${head}</g>`
   + `<g class="fq-tail" style="transform-origin:100px 165px">${tail('M108 172C70 186 26 172 28 130C48 148 70 148 112 150Q128 166 108 172Z','M28 130C27 150 36 163 50 170Q50 160 60 161Q54 148 62 145Q42 142 28 130Z')}</g>`;
  else body = `<g class="fq-breathe"><ellipse cx="112" cy="146" rx="66" ry="30" fill="${O}"/><g transform="translate(-6 52)">${head}</g>`

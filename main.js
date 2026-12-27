@@ -76,7 +76,7 @@ else app.whenReady().then(async()=>{
   pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');
   let petMoving=false;
-  pet.on('page-title-updated',(e,title)=>petMoving=title==='walk');
+  pet.on('page-title-updated',(e,title)=>{const [pose,lang]=title.split('|');petMoving=pose==='walk';if(lang&&tray){const t=(en,pl)=>lang==='pl'?pl:en;const m=tray.menuRef;if(m){const l=[t('Open quests','Otwórz questy'),t('Desktop companion','Lisek na pulpicie'),t('Launch on startup','Uruchamiaj z systemem'),t('Quit FoxQuest','Zamknij FoxQuest')];m.items.forEach((i,n)=>i.label=l[n]);tray.setContextMenu(m)}}});
   pet.once('ready-to-show',()=>{
    pet.show();
    // Patrol the usable bottom edge and turn around at both ends.
@@ -95,7 +95,7 @@ else app.whenReady().then(async()=>{
   tray=new Tray(path.join(__dirname,'icon.png'));
   tray.setToolTip('FoxQuest');
   tray.on('click',show);
-  tray.setContextMenu(Menu.buildFromTemplate([
+  tray.setContextMenu(tray.menuRef=Menu.buildFromTemplate([
    {label:'Open quests',click:show},
    {label:'Desktop companion',type:'checkbox',checked:true,click:i=>i.checked?pet.show():pet.hide()},
    {label:'Launch on startup',type:'checkbox',checked:app.getLoginItemSettings({path:exe}).openAtLogin,click:i=>app.setLoginItemSettings({openAtLogin:i.checked,path:exe})},

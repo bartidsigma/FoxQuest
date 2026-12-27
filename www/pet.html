@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;font:12px/1.4 'Segoe UI',system-ui,sans-serif}
-#fox{position:absolute;inset:0;display:grid;place-items:end center;pointer-events:none;filter:drop-shadow(0 8px 12px #02071199);transform-origin:center bottom}
+#fox{position:absolute;inset:0;display:grid;place-items:end center;cursor:grab;filter:drop-shadow(0 8px 12px #02071199);transform-origin:center bottom}
 #fox svg{display:block;width:100%;height:100%;overflow:visible}
 #fox.flip{transform:scaleX(-1)}
 #dock{position:absolute;top:7px;left:50%;transform:translate(-50%,-5px);display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #2d6478;border-radius:20px;background:rgba(5,12,23,.86);box-shadow:0 5px 22px #00d9ff24;opacity:0;transition:.18s;white-space:nowrap}
@@ -14,16 +14,25 @@ button:hover{border-color:#ff63d8;color:#fff;box-shadow:0 0 12px #ff63d833}
 #status{position:absolute;right:9px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#5df2b1;box-shadow:0 0 9px #5df2b1;opacity:.65}
 @media (max-aspect-ratio:1/1){#fox{inset:0 2px 0}#dock{top:3px;transform:translate(-50%,-3px) scale(.92)}}
 @media (min-aspect-ratio:16/9){#fox svg{max-width:230px;margin:auto auto 0}}
+.heart{position:absolute;bottom:55%;font-size:22px;color:#ff63d8;pointer-events:none;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-55px) scale(1.4);opacity:0}}
 </style></head>
-<body><div id="fox"></div><div id="dock"><span>FOXQUEST COMPANION</span><button id="open">OPEN QUESTS ↗</button></div><div id="status" title="Companion active"></div>
+<body><div id="fox"></div>
 <script src="fox.js"></script><script>
 const foxEl=document.getElementById('fox');let mood,pose='walk',until=0,shown;
 // lisek na zmianę spaceruje i przysiada; tytuł okna mówi main.js, czy ma przesuwać okno
+let petUntil=0,lastHeart=0;
 function tick(){let db={};try{db=JSON.parse(localStorage.getItem('foxquest'))||{}}catch(e){}
  const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');mood=db.moods?.[key];
- if(mood!=null&&mood<25){pose='sleep';until=0}
+ if(Date.now()<petUntil){pose='pet';until=0}
+ else if(mood!=null&&mood<25){pose='sleep';until=0}
  else if(Date.now()>until){pose=pose==='walk'?'sit':'walk';until=Date.now()+(pose==='walk'?9000+Math.random()*9000:3000+Math.random()*4000)}
- const state=pose+mood;if(state!==shown){shown=state;foxEl.innerHTML=fox(mood,true,pose);document.title=pose}}
-tick();setInterval(tick,1000);
-document.getElementById('open').addEventListener('click',()=>window.open('https://dashboard.local'));
+ const state=pose+mood+LANG();if(state!==shown){shown=state;foxEl.innerHTML=fox(mood,true,pose);document.title=pose+'|'+LANG()}}
+const LANG=()=>{try{return localStorage.getItem('foxquest-lang')||'pl'}catch(e){return 'pl'}};
+// najechanie lub ruch myszką po lisku = głaskanie: staje, mruży oczy i puszcza serduszka
+function stroke(){petUntil=Date.now()+1800;tick();if(Date.now()-lastHeart<350)return;lastHeart=Date.now();
+ const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.left=30+Math.random()*40+'%';document.body.append(h);setTimeout(()=>h.remove(),1200)}
+foxEl.onmousemove=foxEl.onmouseenter=stroke;
+foxEl.ondblclick=()=>window.open('https://dashboard.local');
+tick();setInterval(tick,500);
 </script></body></html>
