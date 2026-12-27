@@ -11,7 +11,7 @@
   "devDependencies": {
     "@capacitor/cli": "6.2.0",
     "electron": "31.7.7",
-    "electron-builder": "24.13.3"
+    "electron-builder": "24.6.3"
   },
   "build": {
     "appId": "pl.bartidsigma.foxquest",
