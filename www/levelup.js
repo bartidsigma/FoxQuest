@@ -50,3 +50,25 @@ renderStats=function(){baseStats();$('s-xp').textContent=totalXp()};
 // podpisy nad polami: bez nich trzy listy obok siebie wyglądają tak samo
 [['tn',T('Quest','Zadanie')],['td',T('Due date (optional)','Termin (opcjonalny)')],['tc',T('Category','Kategoria')],['ti',T('Importance','Waga')],['td2',T('Difficulty','Trudność')]].forEach(([id,name])=>{
  const field=$(id),label=document.createElement('label');field.before(label);label.append(name,field)});
+
+// karta snu: przeciągasz księżyc po łuku (0–12 h), słupki pokazują ostatnie 7 nocy
+grid.append(el('<section class="panel"><h2>'+T('SLEEP','SEN')+'</h2><div id="sleep"></div></section>'));
+function drawSleep(){const h=db.sleep[day()],v=h??0,a=Math.PI*(1-v/12),x=150+110*Math.cos(a),y=140-110*Math.sin(a);
+ const bars=[6,5,4,3,2,1,0].map((ago,i)=>{const d=new Date();d.setDate(d.getDate()-ago);const s=db.sleep[day(d)]||0,bh=Math.min(s,12)*5;
+  return `<rect x="${32+i*36}" y="175" width="20" height="60" rx="10" fill="#ffffff12"/><rect x="${32+i*36}" y="${235-bh}" width="20" height="${bh}" rx="10" fill="#a78bfa"/><text x="${42+i*36}" y="250" text-anchor="middle" font-size="10" fill="#8fa3b8">${d.toLocaleDateString(T('en-US','pl-PL'),{weekday:'narrow'})}</text>`}).join('');
+ $('sleep').innerHTML=`<svg viewBox="0 0 300 255" width="100%" style="touch-action:none;cursor:pointer" tabindex="0" role="slider" aria-label="${T('Hours of sleep','Godziny snu')}" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${v}">
+<path d="M40 140A110 110 0 0 1 260 140" fill="none" stroke="#ffffff1c" stroke-width="12" stroke-linecap="round"/>
+${v?`<path d="M40 140A110 110 0 0 1 ${x} ${y}" fill="none" stroke="#a78bfa" stroke-width="12" stroke-linecap="round"/>`:''}
+<circle cx="${x}" cy="${y}" r="17" fill="#f4f1ff" style="filter:drop-shadow(0 0 10px #a78bfa)"/><circle cx="${x-5}" cy="${y-4}" r="4" fill="#d5cdf5"/>
+<text x="150" y="112" text-anchor="middle" font-size="44" fill="#fff">${h==null?'–':v} h</text>
+<text x="150" y="138" text-anchor="middle" font-size="12" fill="#8fa3b8">${h==null?T('Drag the moon','Przeciągnij księżyc'):v>=8?T('Goal reached','Cel osiągnięty'):(8-v)+T(' h short of 8 h',' h brakuje do 8 h')}</text>${bars}</svg>`;
+ const svg=$('sleep').firstElementChild;
+ svg.onkeydown=e=>{const step={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(!step)return;e.preventDefault();db.sleep[day()]=Math.max(0,Math.min(12,v+step));save();drawSleep();$('sleep').firstElementChild.focus()}}
+let dragging=false;
+function drag(e){const svg=$('sleep').firstElementChild,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ let a=Math.atan2(140-p.y,p.x-150);if(a<0)a=p.x<150?Math.PI:0;db.sleep[day()]=Math.round((1-a/Math.PI)*24)/2;drawSleep()}
+// zdarzenia na kontenerze, bo SVG jest rysowany od nowa przy każdym ruchu; zapis dopiero po puszczeniu
+$('sleep').onpointerdown=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('sleep').firstElementChild.getScreenCTM().inverse());if(p.y>165)return;dragging=true;$('sleep').setPointerCapture(e.pointerId);drag(e)};
+$('sleep').onpointermove=e=>{if(dragging)drag(e)};
+$('sleep').onpointerup=$('sleep').onpointercancel=()=>{if(dragging){dragging=false;save()}};
+const withSleep=renderAll;renderAll=function(){withSleep();if(!dragging)drawSleep()};
