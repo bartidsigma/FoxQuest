@@ -16,7 +16,7 @@ public class FoxWidget extends AppWidgetProvider {
     PendingIntent open=PendingIntent.getActivity(x,0,new Intent(x,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
     RemoteViews q=new RemoteViews(x.getPackageName(),R.layout.widget_quests);
     q.setTextViewText(R.id.title,"Questy na dziś  "+bat);
-    q.setTextViewText(R.id.body,today?s.getString("quests",""):"Otwórz FoxQuest, żeby odświeżyć.");
+    q.setTextViewText(R.id.body,today?s.getString("quests",""):"Otwórz Foxx, żeby odświeżyć.");
     RemoteViews f=new RemoteViews(x.getPackageName(),R.layout.widget_fox);
     f.setImageViewResource(R.id.img,mood>=0&&mood<25?R.drawable.fox_sleep:R.drawable.fox_sit);
     f.setTextViewText(R.id.body,bat+"  🌙 "+(today?s.getString("sleep","–"):"–"));
