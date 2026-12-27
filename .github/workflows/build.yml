@@ -159,17 +159,49 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Build APK
+      - name: Build signed APK (or debug APK for pull-request checks)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -e
           sed -i "s/__VER__/${VER}/g" www/index.html
           npm install --no-audit --no-fund
           npx cap add android
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          mkdir -p ~/.android
-          cp debug.keystore ~/.android/
-          cd android
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../FoxQuest.apk
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/foxquest-release.keystore
+            cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("foxquest-release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+            cd android
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../FoxQuest.apk
+          else
+            echo "Android signing secrets are not configured; building debug APK for CI."
+            mkdir -p ~/.android
+            cp debug.keystore ~/.android/
+            cd android
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../FoxQuest.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: apk
