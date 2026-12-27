@@ -88,3 +88,28 @@ if(native){
   if(!synced&&fqUser){synced=true;syncSleep(false)}};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fqUser)syncSleep(false)});
 }
+
+// seria, rest passy i woda
+grid.append(el('<section class="panel"><h2>'+T('STREAK & WATER','SERIA I WODA')+'</h2><p id="streak"></p><h2 id="water"></h2><button type="button" class="btn" id="w-add">+250 ml</button> <button type="button" class="btn" id="w-sub">−</button></section>'));
+const water=n=>{db.water[day()]=Math.max(0,(db.water[day()]||0)+n);save();renderAll()};
+$('w-add').onclick=()=>water(1);$('w-sub').onclick=()=>water(-1);
+const withWater=renderAll;renderAll=function(){withWater();const s=streakInfo(db.tasks,day());
+ $('streak').textContent=`🔥 ${T('Streak','Seria')}: ${s.run} · 🎟 Rest pass: ${s.passes}`;$('water').textContent=`💧 ${db.water[day()]||0} / 8`};
+if(native){
+ let ready=false;
+ const take=()=>native.takeWater().then(r=>{const d=Object.entries(r.days);if(d.length){d.forEach(([k,n])=>db.water[k]=(db.water[k]||0)+n);save();renderAll()}});
+ const prev=renderAll;renderAll=function(){prev();
+  // update() z levelup nie zna wody, więc dosyłamy komplet jeszcze raz
+  const t=day(),done=db.tasks.filter(x=>x.done===t).reduce((a,x)=>a+(x.diff||2),0),s=db.sleep[t];
+  native.update({date:t,water:db.water[t]||0,mood:db.moods[t]??-1,sleep:s==null?'–':s+' h',quests:planWeek(db.tasks,db.moods[t],t,done).days[0].map(x=>'• '+x.name).join('\n')||T('Nothing left today.','Na dziś nic nie zostało.')});
+  if(!ready&&fqUser){ready=true;take();events(false)}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fqUser){take();events(false)}});
+ // kalendarz telefonu w zakładce Kalendarz
+ const box=el('<section class="panel"><h2>'+T('PHONE CALENDAR','KALENDARZ TELEFONU')+'</h2><ul id="ev"></ul><form id="ef"><input id="en" required placeholder="'+T('Event','Wydarzenie')+'"><input id="ed" type="date" required><input id="et" type="time"><button class="btn">'+T('Save to calendar','Zapisz w kalendarzu')+'</button></form><button type="button" class="btn" id="er">'+T('Show my events','Pokaż moje wydarzenia')+'</button><p class="sub" id="em"></p></section>');
+ ($('view-calendar')||home).append(box);
+ const fail=e=>$('em').textContent=e.message==='permission'?T('Allow calendar access, then tap again.','Zezwól na dostęp do kalendarza i dotknij jeszcze raz.'):e.message;
+ function events(ask){return native.events({ask}).then(r=>{$('em').textContent='';$('ev').replaceChildren(...r.events.map(e=>{const li=document.createElement('li'),d=new Date(e.start);
+   li.textContent=d.toLocaleDateString(T('en-US','pl-PL'),{weekday:'short',day:'numeric',month:'short',...(e.allDay?{timeZone:'UTC'}:{})})+(e.allDay?'':' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))+' · '+e.title;return li}))}).catch(e=>{if(ask)fail(e)})}
+ $('er').onclick=()=>events(true);
+ $('ef').onsubmit=e=>{e.preventDefault();native.addEvent({ask:true,title:$('en').value,date:$('ed').value,time:$('et').value}).then(()=>{e.target.reset();$('em').textContent=T('Saved.','Zapisano.');events(false)}).catch(fail)};
+}

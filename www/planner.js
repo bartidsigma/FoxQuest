@@ -16,3 +16,13 @@ function planWeek(tasks,mood,today,used=0){
   if(i<0){later.push(t);continue}
   budget[i]-=cost;days[i].push(t)}
  return {days,later}}
+
+// seria dni z ukończonym questem; co 7 dni serii dostajesz rest pass, który sam ratuje opuszczony dzień
+function streakInfo(tasks,today){
+ const done=new Set(tasks.map(t=>t.done).filter(Boolean)); let run=0,passes=0;
+ if(!done.size)return {run,passes};
+ for(let ms=Date.parse([...done].sort()[0]);ms<=Date.parse(today);ms+=864e5){
+  const d=new Date(ms).toISOString().slice(0,10);
+  if(done.has(d)){if(++run%7===0)passes++}
+  else if(d<today){if(run&&passes)passes--;else run=0}}
+ return {run,passes}}

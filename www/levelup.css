@@ -20,3 +20,4 @@
 #tf input,#tf select{width:100%;max-width:none!important;height:46px;margin:0;font-size:1rem;color:#eafaff}
 #tf input[type=date]{color-scheme:dark}
 #tf .btn{height:46px}
+#ef{display:grid;gap:8px;margin:10px 0}#ef input{padding:10px;border-radius:12px;border:1px solid #31536a;background:#0b101b;color:#eafaff;color-scheme:dark}
