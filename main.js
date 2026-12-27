@@ -26,6 +26,27 @@ else app.whenReady().then(()=>{
  main.webContents.on('did-fail-load',(event,errorCode,errorDescription,validatedURL,isMainFrame)=>{
   if(isMainFrame&&errorCode!==-3)showStartupError(errorDescription+' ('+errorCode+')');
  });
+ main.webContents.on('console-message',(event,level,message,line,source)=>{
+  console.log('[FoxQuest renderer]',message,'at',source+':'+line);
+ });
+ main.webContents.on('did-finish-load',()=>{
+  // If a renderer error leaves both main screens hidden, restore a visible sign-in
+  // screen with a diagnostic instead of showing only the background.
+  setTimeout(()=>{
+   if(!main||main.isDestroyed())return;
+   main.webContents.executeJavaScript(`(()=>{
+    const auth=document.getElementById('auth'),app=document.getElementById('app');
+    const visible=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none';
+    if(!visible(auth)&&!visible(app)){
+     if(auth)auth.hidden=false;
+     if(app)app.hidden=true;
+     const hint=document.getElementById('ah');
+     if(hint)hint.textContent='FoxQuest nie uruchomił interfejsu. Zamknij aplikację i spróbuj ponownie; jeśli problem wróci, przekaż ten komunikat.';
+    }
+    return {authVisible:visible(auth),appVisible:visible(app)};
+   })()`).catch(err=>console.error('FoxQuest startup diagnostic:',err));
+  },1200);
+ });
 
  main.on('close',e=>{if(!quitting){e.preventDefault();main.hide()}});
  const a=screen.getPrimaryDisplay().workArea;
