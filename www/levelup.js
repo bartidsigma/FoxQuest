@@ -47,3 +47,6 @@ renderAll=function(){baseRender();
  $('mood').style.setProperty('--v',(m??50)+'%');radar()};
 const baseStats=renderStats;
 renderStats=function(){baseStats();$('s-xp').textContent=totalXp()};
+// podpisy nad polami: bez nich trzy listy obok siebie wyglądają tak samo
+[['tn',T('Quest','Zadanie')],['td',T('Due date (optional)','Termin (opcjonalny)')],['tc',T('Category','Kategoria')],['ti',T('Importance','Waga')],['td2',T('Difficulty','Trudność')]].forEach(([id,name])=>{
+ const field=$(id),label=document.createElement('label');field.before(label);label.append(name,field)});

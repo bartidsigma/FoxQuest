@@ -13,3 +13,10 @@
 .day{border:1px solid #24405c;border-radius:16px;padding:8px;min-width:0}.day:first-child{border-color:#00e5ff;box-shadow:0 0 14px #00e5ff33}
 .day h3{margin:0 0 6px;font-size:.9rem}.day ul{list-style:none;margin:0;padding:0}.day .task{font-size:.85rem;margin-bottom:6px}
 .chip{font-size:.75rem;padding:2px 8px;border-radius:10px;border:1px solid #31536a;background:none;color:inherit;cursor:pointer}
+/* formularz questa: siatka zamiast jednego rzędu, bo 6 pól ściskało nazwę do zera */
+#tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
+#tf label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:.75rem;color:var(--muted)}
+#tf label:first-child{grid-column:1/-1}
+#tf input,#tf select{width:100%;max-width:none!important;height:46px;margin:0;font-size:1rem;color:#eafaff}
+#tf input[type=date]{color-scheme:dark}
+#tf .btn{height:46px}
