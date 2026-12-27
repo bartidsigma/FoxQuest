@@ -70,7 +70,8 @@ else app.whenReady().then(async()=>{
 
   main.on('close',e=>{if(!quitting){e.preventDefault();main.hide()}});
   const a=screen.getPrimaryDisplay().workArea;
-  const petWidth=220,petHeight=175;
+  const portraitDisplay=a.height>a.width;
+  const petWidth=portraitDisplay?190:220,petHeight=portraitDisplay?160:175;
   petX=a.x+Math.round((a.width-petWidth)/2);
   pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');
