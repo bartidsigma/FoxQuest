@@ -186,6 +186,7 @@ jobs:
           sed -i "s/__VER__/${VER}/g" www/index.html
           npm install --no-audit --no-fund
           npx cap add android
+          python3 native/install.py
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/foxquest-release.keystore

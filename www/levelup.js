@@ -72,3 +72,19 @@ $('sleep').onpointerdown=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTra
 $('sleep').onpointermove=e=>{if(dragging)drag(e)};
 $('sleep').onpointerup=$('sleep').onpointercancel=()=>{if(dragging){dragging=false;save()}};
 const withSleep=renderAll;renderAll=function(){withSleep();if(!dragging)drawSleep()};
+
+// funkcje tylko w APK: pływający lisek, sen z Health Connect, dane dla widżetów
+const native=window.Capacitor?.Plugins?.FoxNative;
+if(native){
+ const note=el('<p class="sub"></p>'),say=t=>note.textContent=t;
+ const btn=(text,parent,fn)=>{const b=el('<button type="button" class="btn"></button>');b.textContent=text;b.onclick=fn;parent.append(b)};
+ const syncSleep=ask=>native.sleep({ask}).then(r=>{if(Object.keys(r.days).length){Object.assign(db.sleep,r.days);save();renderAll()}
+   else if(ask)say(T('No sleep in Health Connect yet.','W Health Connect nie ma jeszcze snu.'))}).catch(e=>{if(ask)say(e.message==='permission'?T('Allow access, then tap again.','Zezwól na dostęp i dotknij jeszcze raz.'):e.message)});
+ const card=$('sleep').parentElement;btn(T('Sync sleep from watch','Synchronizuj sen z zegarka'),card,()=>syncSleep(true));card.append(note);
+ btn(T('Floating fox on/off','Pływający lisek wł./wył.'),document.querySelector('#view-settings .panel'),()=>native.overlay());
+ let synced=false;const prev=renderAll;
+ renderAll=function(){prev();const t=day(),s=db.sleep[t],done=db.tasks.filter(x=>x.done===t).reduce((a,x)=>a+(x.diff||2),0);
+  native.update({date:t,mood:db.moods[t]??-1,sleep:s==null?'–':s+' h',quests:planWeek(db.tasks,db.moods[t],t,done).days[0].map(x=>'• '+x.name).join('\n')||T('Nothing left today.','Na dziś nic nie zostało.')});
+  if(!synced&&fqUser){synced=true;syncSleep(false)}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fqUser)syncSleep(false)});
+}
