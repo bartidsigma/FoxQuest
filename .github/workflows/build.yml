@@ -3,6 +3,8 @@ name: Build FoxQuest
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -120,6 +122,7 @@ jobs:
           if-no-files-found: error
 
   web:
+    if: github.event_name != 'pull_request'
     name: Deploy website
     runs-on: ubuntu-latest
     environment:
@@ -176,6 +179,7 @@ jobs:
   # APK publication is intentionally independent from the Windows EXE job.
   # A Windows packaging failure must never block an Android release.
   release:
+    if: github.event_name != 'pull_request'
     name: Publish Android APK
     needs: [apk]
     runs-on: ubuntu-latest
