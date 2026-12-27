@@ -41,8 +41,8 @@ function startLocalServer(){
 const show=()=>{if(main){main.show();main.focus()}};
 function showStartupError(description){
  if(!main||main.isDestroyed())return;
- const safe=String(description||'Nieznany błąd').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const page='<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FoxQuest — błąd startu</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 12% 0%,#062532,transparent 36%),radial-gradient(ellipse at 95% 12%,#260d2b,transparent 31%),#05070d;color:#eafaff;font:16px system-ui}.card{max-width:560px;margin:24px;padding:32px;border:1px solid #1b5365;border-radius:20px;background:#0b101bee}h1{color:#00e5ff}p{color:#a6bac9;line-height:1.6}code{overflow-wrap:anywhere;color:#ff8beb}</style><main class="card"><h1>FoxQuest nie uruchomił interfejsu</h1><p>Nie udało się załadować lokalnej aplikacji. Szczegóły:</p><code>'+safe+'</code><p>Uruchom aplikację ponownie. Jeśli problem wróci, przekaż ten komunikat.</p></main></html>';
+ const safe=String(description||'Unknown error').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FoxQuest — Startup Error</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 12% 0%,#062532,transparent 36%),radial-gradient(ellipse at 95% 12%,#260d2b,transparent 31%),#05070d;color:#eafaff;font:16px system-ui}.card{max-width:560px;margin:24px;padding:32px;border:1px solid #1b5365;border-radius:20px;background:#0b101bee}h1{color:#00e5ff}p{color:#a6bac9;line-height:1.6}code{overflow-wrap:anywhere;color:#ff8beb}</style><main class="card"><h1>FoxQuest could not start</h1><p>The local application could not be loaded. Details:</p><code>'+safe+'</code><p>Restart the application. If the problem persists, share this message.</p></main></html>';
  main.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(page));
 }
 function attachDiagnostics(win,label){
@@ -70,7 +70,8 @@ else app.whenReady().then(async()=>{
 
   main.on('close',e=>{if(!quitting){e.preventDefault();main.hide()}});
   const a=screen.getPrimaryDisplay().workArea;
-  const petWidth=220,petHeight=175;
+  const portraitDisplay=a.height>a.width;
+  const petWidth=portraitDisplay?190:220,petHeight=portraitDisplay?160:175;
   petX=a.x+Math.round((a.width-petWidth)/2);
   pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');

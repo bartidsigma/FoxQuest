@@ -1,23 +1,37 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FoxQuest Companion</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;font:12px/1.4 'Segoe UI',system-ui,sans-serif}
-#fox{position:absolute;inset:0;display:grid;place-items:end center;pointer-events:none;filter:drop-shadow(0 8px 12px #02071199)}
-#fox svg{width:100%;height:100%;overflow:visible}
-#fox.walk svg{animation:walk .34s ease-in-out infinite alternate}
-#fox.flip{transform:scaleX(-1)}@keyframes walk{to{translate:0 -4px}}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;font:12px/1.4 'Segoe UI',system-ui,sans-serif}
+#fox{position:absolute;inset:0;display:grid;place-items:end center;pointer-events:none;filter:drop-shadow(0 8px 12px #02071199);transform-origin:center bottom}
+#fox svg{display:block;width:100%;height:100%;overflow:visible}
+#fox.walk svg .walk-body{animation:body-bob .34s ease-in-out infinite alternate;transform-origin:120px 120px}
+#fox.walk svg .leg-a{animation:leg-a .34s ease-in-out infinite alternate;transform-origin:105px 128px}
+#fox.walk svg .leg-b{animation:leg-b .34s ease-in-out infinite alternate;transform-origin:135px 128px}
+#fox.walk svg .arm-a{animation:arm-a .34s ease-in-out infinite alternate;transform-origin:91px 104px}
+#fox.walk svg .arm-b{animation:arm-b .34s ease-in-out infinite alternate;transform-origin:149px 104px}
+#fox.walk svg .tail{animation:tail-sway .68s ease-in-out infinite alternate;transform-origin:166px 112px}
+#fox.flip{transform:scaleX(-1)}
+@keyframes body-bob{to{transform:translateY(-3px) rotate(-1deg)}}
+@keyframes leg-a{to{transform:rotate(24deg) translateY(-2px)}}
+@keyframes leg-b{to{transform:rotate(-24deg) translateY(-2px)}}
+@keyframes arm-a{to{transform:rotate(-17deg)}}
+@keyframes arm-b{to{transform:rotate(17deg)}}
+@keyframes tail-sway{to{transform:rotate(9deg)}}
 #dock{position:absolute;top:7px;left:50%;transform:translate(-50%,-5px);display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #2d6478;border-radius:20px;background:rgba(5,12,23,.86);box-shadow:0 5px 22px #00d9ff24;opacity:0;transition:.18s;white-space:nowrap}
 body:hover #dock,body:focus-within #dock{opacity:1;transform:translate(-50%,0)}
 #dock span{color:#b8d5e4;font-weight:700;letter-spacing:.1em;font-size:9px}
 button{border:1px solid #286276;border-radius:14px;padding:4px 9px;background:linear-gradient(110deg,#103246,#21152d);color:#55eaff;font:600 10px 'Segoe UI',sans-serif;cursor:pointer}
 button:hover{border-color:#ff63d8;color:#fff;box-shadow:0 0 12px #ff63d833}
 #status{position:absolute;right:9px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#5df2b1;box-shadow:0 0 9px #5df2b1;opacity:.65}
-@media(prefers-reduced-motion:reduce){#fox.walk svg{animation:none}}
+@media (max-aspect-ratio:1/1){#fox{inset:0 2px 0}#dock{top:3px;transform:translate(-50%,-3px) scale(.92)}}
+@media (min-aspect-ratio:16/9){#fox svg{max-width:230px;margin:auto auto 0}}
+@media(prefers-reduced-motion:reduce){#fox.walk svg *{animation:none!important}}
 </style></head>
-<body><div id="fox"></div><div id="dock"><span>FOXQUEST COMPANION</span><button id="open">OPEN QUESTS ↗</button></div><div id="status" title="Companion active"></div>
+<body><div id="fox" class="walk"></div><div id="dock"><span>FOXQUEST COMPANION</span><button id="open">OPEN QUESTS ↗</button></div><div id="status" title="Companion active"></div>
 <script src="fox.js"></script><script>
 const foxEl=document.getElementById('fox');let lastMood;
-function renderFox(){let db={};try{db=JSON.parse(localStorage.getItem('foxquest'))||{}}catch(e){}const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),mood=db.moods?.[key];if(mood!==lastMood||!foxEl.innerHTML){lastMood=mood;foxEl.innerHTML=fox(mood,true)}}
+function renderFox(){let db={};try{db=JSON.parse(localStorage.getItem('foxquest'))||{}}catch(e){}const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),mood=db.moods?.[key];if(mood!==lastMood||!foxEl.innerHTML){lastMood=mood;foxEl.innerHTML=fox(mood,true);foxEl.classList.add('walk')}}
 renderFox();setInterval(renderFox,2000);
 document.getElementById('open').addEventListener('click',()=>window.open('https://dashboard.local'));
 </script></body></html>

@@ -1,5 +1,37 @@
 // Lis w osobnym pliku: korzysta z niego dashboard i okienko na pulpicie (jeden rysunek, dwa miejsca)
-function fox(m,withHeadphones=false){
+function fox(m,withHeadphones=false){if(withHeadphones){const face=m==null?2:m<25?0:m<50?1:m<75?2:3;return `<svg viewBox="0 0 240 190" role="img" aria-label="Fox companion" preserveAspectRatio="xMidYMax meet">
+<ellipse cx="120" cy="177" rx="72" ry="7" fill="#00e5ff" opacity=".22"/>
+<g class="tail"><path d="M157 119 C196 124 211 93 193 68 C194 93 178 101 158 99Z" fill="#ee8a35" stroke="#a94d1d" stroke-width="2"/><path d="M193 68 Q211 81 206 101 Q196 94 187 101 Q195 86 193 68Z" fill="#fff4e6"/></g>
+<g class="walk-body">
+<path d="M91 96 Q120 83 149 96 L158 137 Q155 151 139 153 L101 153 Q85 148 83 136Z" fill="#d8651f" stroke="#a94d1d" stroke-width="2"/>
+<path d="M103 101 Q120 91 137 101 L139 139 Q120 151 101 139Z" fill="#fff4e6"/>
+<g class="arm-a"><path d="M91 103 Q78 115 85 133" fill="none" stroke="#d8651f" stroke-width="13" stroke-linecap="round"/><path d="M85 130 l-4 5" stroke="#fff4e6" stroke-width="5" stroke-linecap="round"/></g>
+<g class="arm-b"><path d="M149 103 Q162 115 155 133" fill="none" stroke="#d8651f" stroke-width="13" stroke-linecap="round"/><path d="M155 130 l4 5" stroke="#fff4e6" stroke-width="5" stroke-linecap="round"/></g>
+<g class="leg-a"><path d="M104 139 L101 163 Q101 170 111 170 L118 170" fill="none" stroke="#2a1c18" stroke-width="12" stroke-linecap="round"/><path d="M105 166 Q111 170 119 168" fill="none" stroke="#fff4e6" stroke-width="4" stroke-linecap="round"/></g>
+<g class="leg-b"><path d="M136 139 L139 163 Q139 170 129 170 L122 170" fill="none" stroke="#2a1c18" stroke-width="12" stroke-linecap="round"/><path d="M135 166 Q129 170 121 168" fill="none" stroke="#fff4e6" stroke-width="4" stroke-linecap="round"/></g>
+</g>
+<g class="head">
+<path d="M83 56 Q73 22 86 14 Q108 24 113 43Z" fill="#d8651f" stroke="#a94d1d" stroke-width="2"/><path d="M88 25 L101 39 L87 43Z" fill="#fff4e6"/>
+<path d="M127 43 Q132 24 154 14 Q167 22 157 56Z" fill="#d8651f" stroke="#a94d1d" stroke-width="2"/><path d="M151 25 L138 39 L152 43Z" fill="#fff4e6"/>
+<path d="M77 56 Q80 35 120 34 Q160 35 163 56 L157 83 Q148 106 120 108 Q92 106 83 83Z" fill="#ee8a35" stroke="#a94d1d" stroke-width="2"/>
+<path d="M83 75 Q102 72 110 82 Q120 73 130 82 Q139 72 157 75 L151 89 Q138 105 120 105 Q102 105 89 89Z" fill="#fff4e6"/>
+<ellipse cx="104" cy="67" rx="4.5" ry="6" fill="#2a1c18"/><ellipse cx="136" cy="67" rx="4.5" ry="6" fill="#2a1c18"/>
+<circle cx="105.5" cy="65" r="1.5" fill="#fff"/><circle cx="137.5" cy="65" r="1.5" fill="#fff"/>
+<ellipse cx="120" cy="83" rx="6" ry="4.5" fill="#2a1c18"/>
+<path d="M114 91 Q120 96 126 91" fill="none" stroke="#2a1c18" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g class="headphones">
+<path d="M73 69 C68 2 172 2 167 69" fill="none" stroke="#07111d" stroke-width="13" stroke-linecap="round"/>
+<path d="M73 68 C70 8 170 8 167 68" fill="none" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/>
+<path d="M73 43 L73 73 M167 43 L167 73" stroke="#a8f8ff" stroke-width="2" opacity=".9"/>
+<rect x="64" y="58" width="19" height="34" rx="8" fill="#07111d" stroke="#00e5ff" stroke-width="3"/>
+<rect x="68" y="64" width="11" height="22" rx="5" fill="#16b8d0"/>
+<rect x="157" y="58" width="19" height="34" rx="8" fill="#07111d" stroke="#00e5ff" stroke-width="3"/>
+<rect x="161" y="64" width="11" height="22" rx="5" fill="#16b8d0"/>
+<circle cx="73.5" cy="75" r="2" fill="#fff"/><circle cx="166.5" cy="75" r="2" fill="#fff"/>
+</g>
+<g class="tech-accessories"><path d="M111 104 L120 111 L129 104 L127 116 L120 122 L113 116Z" fill="#07111d" stroke="#00e5ff" stroke-width="2"/><circle cx="120" cy="113" r="2.5" fill="#ff63d8"/><path d="M84 49 L90 43 L96 49 L90 55Z" fill="#07111d" stroke="#ff63d8" stroke-width="2"/></g>
+</svg>`}
  const lv=m==null?2:m<25?0:m<50?1:m<75?2:3, O='#d8651f',L='#ee8a35',C='#fff4e6',D='#2a1c18';
  const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, line=d=>p(d,'none',`stroke="${D}" stroke-width="3" stroke-linecap="round"`);
  const ear=p('M-36-10Q-38-36-30-52Q-12-40-6-24Z',O)+p('M-30-52q-5 8-5 17l15-7q-5-6-10-10z',D)+p('M-28-36l15 15-16 8z',C);
