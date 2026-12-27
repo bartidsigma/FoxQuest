@@ -41,7 +41,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}bu
 </style>
 </head>
 <body>
-<main id="auth" hidden><form class="auth-card" id="af"><div class="brand">FOXQUEST</div><h1>Witaj na szlaku.</h1><p class="muted" id="ah"></p><input id="user" placeholder="Nazwa gracza" required autocomplete="username"><input id="pass" type="password" placeholder="Hasło" minlength="4" required autocomplete="current-password"><button class="btn primary" id="ab" type="submit">Wejdź</button></form></main>
+<main id="auth"><form class="auth-card" id="af"><div class="brand">FOXQUEST</div><h1>Witaj na szlaku.</h1><p class="muted" id="ah"></p><p class="muted" id="boot-error" hidden></p><input id="user" placeholder="Nazwa gracza" required autocomplete="username"><input id="pass" type="password" placeholder="Hasło" minlength="4" required autocomplete="current-password"><button class="btn primary" id="ab" type="submit">Wejdź</button></form></main>
 <div class="shell" id="app" hidden>
 <div class="app-layout">
 <aside class="sidebar">
@@ -102,6 +102,19 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}bu
  </section>
 </div></div></div>
 <script src="fox.js"></script>
+<script>
+window.addEventListener('error', function (event) {
+  const auth = document.getElementById('auth');
+  if (auth) auth.hidden = false;
+  const app = document.getElementById('app');
+  if (app) app.hidden = true;
+  const message = document.getElementById('boot-error');
+  if (message) {
+    message.hidden = false;
+    message.textContent = 'Nie udało się uruchomić FoxQuest. Odśwież aplikację. Szczegóły: ' + (event.message || 'błąd skryptu');
+  }
+});
+</script>
 <script>
 'use strict';
 const VERSION='__VER__', $=id=>document.getElementById(id), KEY='foxquest';
