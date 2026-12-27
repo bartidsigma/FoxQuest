@@ -9,3 +9,7 @@
 .lv-energy .mood-value{font-size:2.6rem}
 #tf select{padding:10px;border-radius:12px;background:#0b101b;color:inherit;border:1px solid #31536a}
 .task{padding-left:10px}
+.week{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
+.day{border:1px solid #24405c;border-radius:16px;padding:8px;min-width:0}.day:first-child{border-color:#00e5ff;box-shadow:0 0 14px #00e5ff33}
+.day h3{margin:0 0 6px;font-size:.9rem}.day ul{list-style:none;margin:0;padding:0}.day .task{font-size:.85rem;margin-bottom:6px}
+.chip{font-size:.75rem;padding:2px 8px;border-radius:10px;border:1px solid #31536a;background:none;color:inherit;cursor:pointer}

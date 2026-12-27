@@ -202,5 +202,6 @@ $('reset-map').onclick=()=>{db.nodes.forEach((n,i)=>{if(n.id==='root'){n.x=365;n
 function renderStats(){const done=db.tasks.filter(t=>t.done).length,xp=done*10;$('s-xp').textContent=xp;$('s-done').textContent=done;$('s-all').textContent=db.tasks.length;$('s-days').textContent=Object.keys(db.moods).length;const days=Object.entries(db.moods).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);$('mood-history').replaceChildren(...(days.length?days.map(([d,v])=>{const row=document.createElement('div');row.className='mood-row';const date=document.createElement('span');date.textContent=d.split('-').reverse().join('.');const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('span');fill.style.width=v+'%';bar.append(fill);const val=document.createElement('b');val.textContent=v+'%';val.style.color='var(--pink)';row.append(date,bar,val);return row}):[Object.assign(document.createElement('div'),{className:'empty',textContent:T("No mood entries yet.","Brak wpisów o nastroju.")})]))}
 authView();$('auth').hidden=false;
 </script>
+<script src="planner.js"></script>
 <script src="levelup.js"></script>
 </body></html>
