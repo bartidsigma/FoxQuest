@@ -18,21 +18,30 @@ button:hover{border-color:#ff63d8;color:#fff;box-shadow:0 0 12px #ff63d833}
 @keyframes up{to{transform:translateY(-55px) scale(1.4);opacity:0}}
 </style></head>
 <body><div id="fox"></div>
-<script src="fox.js"></script><script>
+<script src="fox.js"></script><script src="fox-animations.js"></script><script>
 const foxEl=document.getElementById('fox');let mood,pose='walk',until=0,shown;
 // lisek na zmianę spaceruje i przysiada; tytuł okna mówi main.js, czy ma przesuwać okno
-let petUntil=0,lastHeart=0;
+let petUntil=0,lastHeart=0,playUntil=0;
+const PLAY_MS=6000,calm=matchMedia('(prefers-reduced-motion: reduce)');
 function tick(){let db={};try{db=JSON.parse(localStorage.getItem('foxquest'))||{}}catch(e){}
  const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');mood=db.moods?.[key];
- if(Date.now()<petUntil){pose='pet';until=0}
- else if(mood!=null&&mood<25){pose='sleep';until=0}
+ if(Date.now()<petUntil){pose='pet';until=0;playUntil=0}
+ else if(mood!=null&&mood<25){pose='sleep';until=0;playUntil=0}
+ else if(Date.now()<playUntil){pose='sit';until=playUntil} // siedzi, więc main.js nie przesuwa okna
  else if(Date.now()>until){pose=pose==='walk'?'sit':'walk';until=Date.now()+(pose==='walk'?9000+Math.random()*9000:3000+Math.random()*4000)}
- const state=pose+mood+LANG();if(state!==shown){shown=state;foxEl.innerHTML=fox(mood,true,pose);document.title=pose+'|'+LANG()}}
+ const playing=Date.now()<playUntil,state=pose+mood+LANG()+playing;if(state!==shown){shown=state;foxEl.innerHTML=fox(mood,true,pose);
+  // przyszły tryb Focus: tutaj host poda state:'focus' i wywoła idle.setFocus(true)
+  FoxxAnimations.decorate(foxEl.querySelector('svg'),{state:playing?'play_yarn':pose});document.title=pose+'|'+LANG()}}
 const LANG=()=>{try{return localStorage.getItem('foxquest-lang')||'pl'}catch(e){return 'pl'}};
 // najechanie lub ruch myszką po lisku = głaskanie: staje, mruży oczy i puszcza serduszka
 function stroke(){petUntil=Date.now()+1800;tick();if(Date.now()-lastHeart<350)return;lastHeart=Date.now();
  const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.left=30+Math.random()*40+'%';document.body.append(h);setTimeout(()=>h.remove(),1200)}
 foxEl.onmousemove=foxEl.onmouseenter=stroke;
 foxEl.ondblclick=()=>window.open('https://dashboard.local');
-tick();setInterval(tick,500);
+// jeden timeout na rzadką zabawę (co 45–90 s); start i koniec obsługuje istniejący tick()
+const idle=new FoxxAnimations.IdleScheduler(()=>{const now=Date.now();if(pose==='sleep'||now<petUntil||calm.matches)return;playUntil=now+PLAY_MS;tick()});
+const visibility=()=>{if(document.hidden)playUntil=0;idle.setPaused(document.hidden)};
+document.addEventListener('visibilitychange',visibility);
+tick();visibility();const ticker=setInterval(tick,500);
+addEventListener('pagehide',()=>{clearInterval(ticker);idle.destroy();document.removeEventListener('visibilitychange',visibility)});
 </script></body></html>
