@@ -75,11 +75,13 @@ else app.whenReady().then(async()=>{
   petX=a.x+Math.round((a.width-petWidth)/2);
   pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');
+  let petMoving=false;
+  pet.on('page-title-updated',(e,title)=>petMoving=title==='walk');
   pet.once('ready-to-show',()=>{
    pet.show();
    // Patrol the usable bottom edge and turn around at both ends.
    petWalkTimer=setInterval(()=>{
-    if(!pet||pet.isDestroyed()||!pet.isVisible())return;
+    if(!pet||pet.isDestroyed()||!pet.isVisible()||!petMoving)return;
     const area=screen.getDisplayMatching(pet.getBounds()).workArea;
     petX+=petDirection*1.35;
     const minX=area.x+8,maxX=area.x+area.width-petWidth-8;
