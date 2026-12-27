@@ -27,4 +27,4 @@ function fox(m,withHeadphones=false){
   <rect x="138" y="64" width="9" height="18" rx="4" fill="#16b8d0"/>
   <path d="M57 67 C55 20 145 20 143 67" fill="none" stroke="#a8f8ff" stroke-width="1.5" opacity=".8"/>
  </g>`:'';
- return `<svg viewBox="0 0 210 170" role="img" aria-label="Lis">${snow}<g class="breathe">${s}</g>${headphones}</svg>`}
+ return `<svg viewBox="0 0 210 170" role="img" aria-label="Fox companion">${snow}<g class="breathe">${s}</g>${headphones}${withHeadphones?`<g class="tech-accessories" aria-hidden="true"><path d="M77 91 Q100 105 123 91 L120 101 Q100 113 80 101Z" fill="#07111d" stroke="#00e5ff" stroke-width="2.5"/><path d="M96 103 L104 103 L106 113 L100 118 L94 113Z" fill="#102b3c" stroke="#a8f8ff" stroke-width="1.5"/><circle cx="100" cy="108" r="2" fill="#ff63d8"/><path d="M68 45 L74 38 L80 45 L74 52Z" fill="#07111d" stroke="#ff63d8" stroke-width="2"/><circle cx="74" cy="45" r="2" fill="#fff"/></g>`:''}</svg>`}

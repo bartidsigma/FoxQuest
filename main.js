@@ -3,7 +3,7 @@ const http=require('http');
 const fs=require('fs');
 const path=require('path');
 
-let main,pet,tray,quitting=false,server;
+let main,pet,tray,quitting=false,server,petWalkTimer=null,petX=0,petDirection=1;
 let localOrigin='';
 
 // Serve the bundled dashboard on localhost instead of file:// or a remote page.
@@ -70,19 +70,33 @@ else app.whenReady().then(async()=>{
 
   main.on('close',e=>{if(!quitting){e.preventDefault();main.hide()}});
   const a=screen.getPrimaryDisplay().workArea;
-  pet=new BrowserWindow({width:200,height:165,x:a.x+a.width-220,y:a.y+a.height-165,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
+  const petWidth=220,petHeight=175;
+  petX=a.x+Math.round((a.width-petWidth)/2);
+  pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');
-  pet.once('ready-to-show',()=>pet.show());
+  pet.once('ready-to-show',()=>{
+   pet.show();
+   // Patrol the usable bottom edge and turn around at both ends.
+   petWalkTimer=setInterval(()=>{
+    if(!pet||pet.isDestroyed()||!pet.isVisible())return;
+    const area=screen.getDisplayMatching(pet.getBounds()).workArea;
+    petX+=petDirection*1.35;
+    const minX=area.x+8,maxX=area.x+area.width-petWidth-8;
+    if(petX>=maxX){petX=maxX;petDirection=-1;pet.webContents.executeJavaScript("document.getElementById('fox').classList.add('flip')").catch(()=>{});}
+    else if(petX<=minX){petX=minX;petDirection=1;pet.webContents.executeJavaScript("document.getElementById('fox').classList.remove('flip')").catch(()=>{});}
+    pet.setBounds({x:Math.round(petX),y:area.y+area.height-petHeight,width:petWidth,height:petHeight},false);
+   },40);
+  });
   await pet.loadURL(localOrigin+'pet.html');
 
   tray=new Tray(path.join(__dirname,'icon.png'));
   tray.setToolTip('FoxQuest');
   tray.on('click',show);
   tray.setContextMenu(Menu.buildFromTemplate([
-   {label:'Otwórz misje',click:show},
-   {label:'Lisek na pulpicie',type:'checkbox',checked:true,click:i=>i.checked?pet.show():pet.hide()},
-   {label:'Uruchamiaj z Windows',type:'checkbox',checked:app.getLoginItemSettings({path:exe}).openAtLogin,click:i=>app.setLoginItemSettings({openAtLogin:i.checked,path:exe})},
-   {label:'Zakończ',click:()=>app.quit()}
+   {label:'Open quests',click:show},
+   {label:'Desktop companion',type:'checkbox',checked:true,click:i=>i.checked?pet.show():pet.hide()},
+   {label:'Launch on startup',type:'checkbox',checked:app.getLoginItemSettings({path:exe}).openAtLogin,click:i=>app.setLoginItemSettings({openAtLogin:i.checked,path:exe})},
+   {label:'Quit FoxQuest',click:()=>app.quit()}
   ]));
   app.on('second-instance',show);
  }catch(error){
@@ -91,4 +105,4 @@ else app.whenReady().then(async()=>{
   showStartupError(error.stack||error.message);
  }
 });
-app.on('before-quit',()=>{quitting=true;if(server)server.close()});
+app.on('before-quit',()=>{quitting=true;if(petWalkTimer)clearInterval(petWalkTimer);if(server)server.close()});
