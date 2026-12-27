@@ -3,6 +3,8 @@ name: Build FoxQuest
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -69,6 +71,37 @@ jobs:
             throw 'winCodeSign cache is empty; refusing to continue.'
           }
 
+      - name: Generate Windows icon (256x256 minimum)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Drawing
+          $sourcePath = (Resolve-Path 'icon.png').Path
+          $outputDir = Join-Path $PWD 'build'
+          New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
+          $outputPath = Join-Path $outputDir 'icon.png'
+          $source = [System.Drawing.Image]::FromFile($sourcePath)
+          $bitmap = New-Object System.Drawing.Bitmap 256, 256, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          try {
+            $graphics.Clear([System.Drawing.Color]::Transparent)
+            $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+            $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+            $graphics.DrawImage($source, 0, 0, 256, 256)
+            $bitmap.Save($outputPath, [System.Drawing.Imaging.ImageFormat]::Png)
+          } finally {
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            $source.Dispose()
+          }
+          $check = [System.Drawing.Image]::FromFile($outputPath)
+          try {
+            if ($check.Width -lt 256 -or $check.Height -lt 256) { throw "Generated icon is too small: $($check.Width)x$($check.Height)" }
+            Write-Host "Generated Windows icon: $($check.Width)x$($check.Height)"
+          } finally { $check.Dispose() }
+
       - name: Package portable EXE
         shell: pwsh
         run: |
@@ -89,6 +122,7 @@ jobs:
           if-no-files-found: error
 
   web:
+    if: github.event_name != 'pull_request'
     name: Deploy website
     runs-on: ubuntu-latest
     environment:
@@ -145,6 +179,7 @@ jobs:
   # APK publication is intentionally independent from the Windows EXE job.
   # A Windows packaging failure must never block an Android release.
   release:
+    if: github.event_name != 'pull_request'
     name: Publish Android APK
     needs: [apk]
     runs-on: ubuntu-latest
