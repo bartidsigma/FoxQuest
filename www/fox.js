@@ -37,22 +37,11 @@ function fox(m, headphones=false, pose){
   body = `<g class="fx-tl" style="transform-origin:70px 164px">${P('M74 156C44 140 6 148 8 170C22 188 58 182 82 172Z',F)}${P('M8 170C12 178 22 182 34 182L30 174L38 172L24 166L28 160L10 160Z',C)}</g>`
   + paw(84,150,62,112,S,'fx-kb')+paw(150,146,128,100,S,'fx-fa')
   + P('M62 158C66 130 100 124 132 130C166 134 184 154 172 172Q120 186 76 176Q60 170 62 158Z',F)+P('M76 148C92 128 140 128 158 146Q136 162 108 158Q88 158 76 148Z',C)
-  + P('M138 134Q166 122 186 130Q202 146 196 170Q174 184 146 174Z',F) + P('M138 134Q160 128 176 130Q170 144 150 152Q146 140 138 134Z',C)
-  + `<g transform="matrix(-.82 -.57 -.57 .82 180 148)"><g class="fx-nod">`
-   // dalsze ucho, czaszka z pyszczkiem, kremowy policzek, bliższe ucho
-   + P('M-2-22Q0-48 14-58Q24-40 20-18Z',S) + P('M7-48L14-58Q19-52 20-45Q13-50 7-48Z',K)
-   + P('M-30 2C-32-22-14-32 4-31C22-30 29-16 31-4Q46-1 48 7Q47 14 39 16C30 27 14 31-2 29C-20 27-29 17-30 2Z',F)
-   + P('M-12 18Q4 8 16 12Q28 2 47 10Q45 15 39 16C30 27 14 31-2 29Q-9 26-12 18Z',C)
-   + `<g class="fq-ear" style="transform-origin:-12px -22px">${P('M-26-12Q-36-46-24-62Q-4-48 0-28Z',F)}${P('M-22-18Q-28-40-23-52Q-10-40-7-28Z','#f4a6a0')}${P('M-31-47Q-31-57-24-62Q-16-57-13-53Q-23-54-31-47Z',K)}</g>`
-   + `<g class="fx-eyes">${eye(10,-6,.95)}${eye(27,-9,.42)}</g>`
-   + '<ellipse cx="4" cy="11" rx="7" ry="4.5" fill="#ff7f8a" opacity=".55"/>'
-   + P('M40 3Q48 2 49 7Q47 12 43 13Q39 9 40 3Z','#140b08') + line('M43 13v2q-4 5-10 2','#5b3426',1.6)
-   + (headphones ? line('M-14 0C-22-30 0-42 16-30','#00e5ff',6)+'<rect x="-23" y="-7" width="17" height="27" rx="8.5" fill="#07111d" stroke="#00e5ff" stroke-width="3"/><circle cx="-14.500" cy="6" r="4" fill="#ff63d8"/>' : '')
-  + '</g></g>'
+  + `<g transform="translate(6 56)"><g class="fx-eyes">${head}</g></g>`
   + paw(96,156,78,118,F,'fx-ka')
   + `<g class="fx-toss">${FoxxAnimations.yarn(112,88,24)}</g>`
-  + paw(124,152,112,106,F,'fx-fb')
-  + `<style>.fx-nod{animation:fx-nod 2.8s ease-in-out infinite}@keyframes fx-nod{0%,45%,100%{transform:rotate(0)}68%{transform:rotate(-5deg)}}.fx-toss{animation:fx-toss 2.8s ease-in-out infinite}.fx-toss .fx-spin{animation:fx-spin 1.4s linear infinite}.fx-fa,.fx-fb{animation:fx-bat .7s ease-in-out infinite alternate}.fx-fb{animation-delay:-.7s}.fx-ka,.fx-kb{animation:fx-bat 1.1s ease-in-out infinite alternate}.fx-kb{animation-delay:-.5s}.fx-tl{animation:fx-bat .9s ease-in-out infinite alternate}.fx-eyes .fq-blink>g>circle{animation:fx-look-up 2.8s ease-in-out infinite}@keyframes fx-toss{0%,45%,100%{transform:translateY(0)}68%{transform:translateY(-24px)}}@keyframes fx-spin{to{transform:rotate(360deg)}}@keyframes fx-bat{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}@keyframes fx-look-up{0%,45%,100%{transform:translateY(0)}68%{transform:translateY(-3px)}}</style>`}
+  + paw(138,152,130,102,F,'fx-fb')
+  + `<style>.fx-toss{animation:fx-toss 2.8s ease-in-out infinite}.fx-toss .fx-spin{animation:fx-spin 1.4s linear infinite}.fx-fa,.fx-fb{animation:fx-bat .7s ease-in-out infinite alternate}.fx-fb{animation-delay:-.7s}.fx-ka,.fx-kb{animation:fx-bat 1.1s ease-in-out infinite alternate}.fx-kb{animation-delay:-.5s}.fx-tl{animation:fx-bat .9s ease-in-out infinite alternate}.fx-eyes .fq-blink>g>circle{animation:fx-look-up 2.8s ease-in-out infinite}@keyframes fx-toss{0%,45%,100%{transform:translateY(0)}68%{transform:translateY(-24px)}}@keyframes fx-spin{to{transform:rotate(360deg)}}@keyframes fx-bat{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}@keyframes fx-look-up{0%,45%,100%{transform:translateY(0)}68%{transform:translateY(-3px)}}</style>`}
  else if(sitting) body = P('M82 174C72 140 98 112 128 104Q138 90 148 84L172 106C176 134 166 150 166 172L138 176C118 182 92 182 82 174Z',F)
   + P('M150 108Q176 112 168 134Q162 162 146 166L150 154L140 152L150 140L140 134Z',C)+line('M100 176Q94 134 130 132Q146 142 138 176',S,2)+fur(88,160,90,116,134,102,24,-7,7)+fur(104,170,100,140,132,136,10,-5,8)
   + (pose==='focus' ? `<g class="fx-type">${leg(148,false,0)}</g><g class="fx-type fx-type2">${leg(162,true,0)}</g>` : leg(148,false,0)+leg(162,true,0))+`<g class="fq-breathe"><g transform="translate(-6 -3)">${head}</g></g>`
