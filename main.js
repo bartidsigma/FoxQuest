@@ -24,7 +24,7 @@ function startLocalServer(){
    const file=path.resolve(webRoot,'.'+pathname);
    if(file!==webRoot&&!file.startsWith(webRoot+path.sep)){res.writeHead(403);return res.end('Forbidden')}
    fs.readFile(file,(err,data)=>{
-    if(err){res.writeHead(err.code==='ENOENT'?404:500,{'Cache-Control':'no-store'});return res.end('FoxQuest resource unavailable')}
+    if(err){res.writeHead(err.code==='ENOENT'?404:500,{'Cache-Control':'no-store'});return res.end('Foxx resource unavailable')}
     res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(data);
    });
@@ -42,7 +42,7 @@ const show=()=>{if(main){main.show();main.focus()}};
 function showStartupError(description){
  if(!main||main.isDestroyed())return;
  const safe=String(description||'Unknown error').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FoxQuest — Startup Error</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 12% 0%,#062532,transparent 36%),radial-gradient(ellipse at 95% 12%,#260d2b,transparent 31%),#05070d;color:#eafaff;font:16px system-ui}.card{max-width:560px;margin:24px;padding:32px;border:1px solid #1b5365;border-radius:20px;background:#0b101bee}h1{color:#00e5ff}p{color:#a6bac9;line-height:1.6}code{overflow-wrap:anywhere;color:#ff8beb}</style><main class="card"><h1>FoxQuest could not start</h1><p>The local application could not be loaded. Details:</p><code>'+safe+'</code><p>Restart the application. If the problem persists, share this message.</p></main></html>';
+ const page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foxx — Startup Error</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 12% 0%,#062532,transparent 36%),radial-gradient(ellipse at 95% 12%,#260d2b,transparent 31%),#05070d;color:#eafaff;font:16px system-ui}.card{max-width:560px;margin:24px;padding:32px;border:1px solid #1b5365;border-radius:20px;background:#0b101bee}h1{color:#00e5ff}p{color:#a6bac9;line-height:1.6}code{overflow-wrap:anywhere;color:#ff8beb}</style><main class="card"><h1>Foxx could not start</h1><p>The local application could not be loaded. Details:</p><code>'+safe+'</code><p>Restart the application. If the problem persists, share this message.</p></main></html>';
  main.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(page));
 }
 function attachDiagnostics(win,label){
@@ -76,7 +76,7 @@ else app.whenReady().then(async()=>{
   pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');
   let petMoving=false;
-  pet.on('page-title-updated',(e,title)=>{const [pose,lang]=title.split('|');petMoving=pose==='walk';if(lang&&tray){const t=(en,pl)=>lang==='pl'?pl:en;const m=tray.menuRef;if(m){const l=[t('Open quests','Otwórz questy'),t('Desktop companion','Lisek na pulpicie'),t('Launch on startup','Uruchamiaj z systemem'),t('Quit FoxQuest','Zamknij FoxQuest')];m.items.forEach((i,n)=>i.label=l[n]);tray.setContextMenu(m)}}});
+  pet.on('page-title-updated',(e,title)=>{const [pose,lang]=title.split('|');petMoving=pose==='walk';if(lang&&tray){const t=(en,pl)=>lang==='pl'?pl:en;const m=tray.menuRef;if(m){const l=[t('Open quests','Otwórz questy'),t('Desktop companion','Lisek na pulpicie'),t('Launch on startup','Uruchamiaj z systemem'),t('Quit Foxx','Zamknij Foxx')];m.items.forEach((i,n)=>i.label=l[n]);tray.setContextMenu(m)}}});
   pet.once('ready-to-show',()=>{
    pet.show();
    // Patrol the usable bottom edge and turn around at both ends.
@@ -93,17 +93,17 @@ else app.whenReady().then(async()=>{
   await pet.loadURL(localOrigin+'pet.html');
 
   tray=new Tray(path.join(__dirname,'icon.png'));
-  tray.setToolTip('FoxQuest');
+  tray.setToolTip('Foxx');
   tray.on('click',show);
   tray.setContextMenu(tray.menuRef=Menu.buildFromTemplate([
    {label:'Open quests',click:show},
    {label:'Desktop companion',type:'checkbox',checked:true,click:i=>i.checked?pet.show():pet.hide()},
    {label:'Launch on startup',type:'checkbox',checked:app.getLoginItemSettings({path:exe}).openAtLogin,click:i=>app.setLoginItemSettings({openAtLogin:i.checked,path:exe})},
-   {label:'Quit FoxQuest',click:()=>app.quit()}
+   {label:'Quit Foxx',click:()=>app.quit()}
   ]));
   app.on('second-instance',show);
  }catch(error){
-  console.error('FoxQuest startup failed:',error);
+  console.error('Foxx startup failed:',error);
   if(!main)main=new BrowserWindow({width:900,height:650,backgroundColor:'#05070d'});
   showStartupError(error.stack||error.message);
  }

@@ -65,11 +65,11 @@ ${v?`<path d="M40 140A110 110 0 0 1 ${x} ${y}" fill="none" stroke="#a78bfa" stro
  const svg=$('sleep').firstElementChild;
  svg.onkeydown=e=>{const step={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(!step)return;e.preventDefault();db.sleep[day()]=Math.max(0,Math.min(12,v+step));save();drawSleep();$('sleep').firstElementChild.focus()}}
 let dragging=false;
-function drag(e){const svg=$('sleep').firstElementChild,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+function moonDrag(e){const svg=$('sleep').firstElementChild,p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
  let a=Math.atan2(140-p.y,p.x-150);if(a<0)a=p.x<150?Math.PI:0;db.sleep[day()]=Math.round((1-a/Math.PI)*24)/2;drawSleep()}
 // zdarzenia na kontenerze, bo SVG jest rysowany od nowa przy każdym ruchu; zapis dopiero po puszczeniu
-$('sleep').onpointerdown=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('sleep').firstElementChild.getScreenCTM().inverse());if(p.y>165)return;dragging=true;$('sleep').setPointerCapture(e.pointerId);drag(e)};
-$('sleep').onpointermove=e=>{if(dragging)drag(e)};
+$('sleep').onpointerdown=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('sleep').firstElementChild.getScreenCTM().inverse());if(p.y>165)return;dragging=true;$('sleep').setPointerCapture(e.pointerId);moonDrag(e)};
+$('sleep').onpointermove=e=>{if(dragging)moonDrag(e)};
 $('sleep').onpointerup=$('sleep').onpointercancel=()=>{if(dragging){dragging=false;save()}};
 const withSleep=renderAll;renderAll=function(){withSleep();if(!dragging)drawSleep()};
 
