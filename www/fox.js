@@ -17,6 +17,20 @@ function fox(m, headphones=false, pose){
   : `<g class="fq-blink" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="9" ry="11" fill="${K}"/><ellipse cy="4" rx="6" ry="5" fill="#8a4a1c"/><circle cx="3" cy="-4" r="3.8" fill="#fff"/><circle cx="-3.5" cy="4" r="1.8" fill="#fff"/></g></g>`;
  // krótki pyszczek i okrągłe policzki: proporcje jak u szczeniaka czytają się jako "słodkie"
  const ear=P('M142 72Q130 34 144 14Q166 30 170 60Z',F)+P('M147 60Q140 40 147 28Q159 40 162 56Z','#f4a6a0')+P('M137 32Q137 20 144 14Q153 20 157 27Q146 25 137 32Z',K);
+
+ // Głowa w chodzie jest z profilu, zgodnie z kierunkiem tułowia (ogon po lewej, pysk po prawej).
+ const walkHead = `<g transform="rotate(-7 181 94)">
+   ${P('M150 56Q143 27 158 14Q178 26 180 53Z',F)}
+   ${P('M157 47Q153 29 159 22Q171 32 173 49Z','#f4a6a0')}
+   ${P('M194 55Q194 30 208 20Q224 35 218 67Z',F)}
+   ${P('M203 48Q204 32 209 28Q218 40 214 55Z','#f4a6a0')}
+   ${P('M150 80C148 57 164 43 185 44C203 44 214 58 214 77L224 91Q230 97 222 103L208 106Q198 120 179 119C160 118 148 105 150 80Z',F)}
+   ${P('M153 91Q169 86 183 97Q198 104 221 96L222 103L208 106Q198 120 179 119Q159 117 153 103Z',C)}
+   ${eye(185,75,.9)}
+   ${P('M217 91Q225 89 227 95Q226 102 218 103Q213 99 217 91Z','#140b08')}
+   ${line('M218 103q-5 5-12 2','#5b3426',1.6)}
+   ${headphones ? line('M151 77C149 31 216 31 215 77','#00e5ff',6)+'<rect x="142" y="71" width="17" height="28" rx="8.5" fill="#07111d" stroke="#00e5ff" stroke-width="3"/><rect x="207" y="71" width="17" height="28" rx="8.5" fill="#07111d" stroke="#00e5ff" stroke-width="3"/>' : ''}
+ </g>`;
  const head = '<g class="fq-ear" style="transform-origin:156px 62px">'+ear+'</g><g transform="translate(352 0) scale(-1 1)">'+ear+'</g>'
   + P('M176 46C208 46 224 66 223 86L231 97L219 99C212 115 196 121 176 121C156 121 140 115 133 99L121 97L129 86C128 66 144 46 176 46Z',F)
   + P('M133 91Q153 85 165 95Q171 100 176 93Q181 100 187 95Q199 85 219 91L219 99C212 115 196 121 176 121C156 121 140 115 133 99Z',C)
@@ -30,7 +44,7 @@ function fox(m, headphones=false, pose){
   + leg(92,true,-.3)+leg(150,true,-.9)
   + `<g class="fq-bob">${P('M64 112C80 98 110 106 136 98C154 86 176 96 172 118C170 142 150 150 130 146C110 140 98 150 80 146C62 142 54 124 64 112Z',F)}${P('M80 146Q100 140 116 143Q138 152 158 140Q146 154 126 148Q104 143 80 146Z',C)}${fur(68,112,104,96,150,96,26,-9,4)}${fur(70,132,100,146,140,138,16,-8,3)}${line('M70 118Q90 112 98 140','#8f3f14',1.5,'opacity=".5"')}</g>`
   + leg(78,false,0)+leg(138,false,-.6)
-  + `<g class="fq-head">${P('M128 106L148 82L178 104L166 134Z',F)}${P('M150 108Q174 108 170 126Q166 146 146 148L152 139L141 139L150 129L140 126Z',C)}${head}</g>`;
+  + `<g class="fq-head">${P('M128 106L148 82L178 104L166 134Z',F)}${P('M150 108Q174 108 170 126Q166 146 146 148L152 139L141 139L150 129L140 126Z',C)}${walkHead}</g>`;
  else if(pose==='back'){
   // na plecach: brzuch do góry, łapy, ogon i kłębek animują się osobno; głowa odbita, żeby patrzyła na włóczkę
   const paw=(x,y,tx,ty,c,cls)=>`<g class="${cls}" style="transform-origin:${x}px ${y}px">${line(`M${x} ${y}Q${(x+tx)/2+6} ${(y+ty)/2} ${tx} ${ty}`,c,13)}<circle cx="${tx}" cy="${ty}" r="8" fill="${K}"/></g>`;
