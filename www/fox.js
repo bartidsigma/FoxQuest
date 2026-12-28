@@ -16,15 +16,15 @@ function fox(m, headphones=false, pose){
  const eye=(x,y,s)=>closed ? line(`M${x-9*s} ${y+2}q${9*s} ${(pose==='pet'?-10:7)*s} ${18*s} 0`,K,3)
   : `<g class="fq-blink" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="9" ry="11" fill="${K}"/><ellipse cy="4" rx="6" ry="5" fill="#8a4a1c"/><circle cx="3" cy="-4" r="3.8" fill="#fff"/><circle cx="-3.5" cy="4" r="1.8" fill="#fff"/></g></g>`;
  // krótki pyszczek i okrągłe policzki: proporcje jak u szczeniaka czytają się jako "słodkie"
- const head = P('M175 57Q181 30 201 17Q209 42 196 68Z',S)+P('M188 32Q193 22 201 17Q204 27 202 35Q196 29 188 32Z',K)
-  + '<g class="fq-ear" style="transform-origin:160px 62px">'+P('M143 70Q132 36 147 15Q172 28 176 58Z',F)+P('M150 61Q142 42 149 27Q166 38 169 56Z','#f4a6a0')+P('M141 33Q141 22 147 15Q156 20 161 28Q149 26 141 33Z',K)+'</g>'
-  + P('M140 88C138 64 154 51 176 52C198 53 208 68 208 83Q222 85 222 93Q222 99 214 101C208 114 192 121 174 120Q160 120 150 113L135 115L145 104L134 101Z',F)
-  + P('M141 90Q156 102 172 94Q184 84 196 94Q206 88 221 95Q220 100 214 101C208 114 192 121 174 120Q160 120 150 113L135 115L145 104L134 101Z',C)
-  + eye(175,81,1)+eye(198,79,.76)
-  + '<g fill="#ff7f8a" opacity=".55"><ellipse cx="164" cy="97" rx="8" ry="5"/><ellipse cx="204" cy="94" rx="4.5" ry="3.5"/></g>'
-  + P('M212 88Q221 87 222 91Q220 96 216 97Q211 94 212 88Z','#140b08')+'<circle cx="217" cy="90" r="1.4" fill="#fff" opacity=".8"/>'
-  + line('M216 97v3q-4 6-10 2M216 100q3 4 7 1','#5b3426',1.6)
-  + (headphones ? line('M145 80C138 36 190 30 192 58','#00e5ff',6)+`<rect x="135" y="68" width="18" height="30" rx="9" fill="#07111d" stroke="#00e5ff" stroke-width="3"/><circle cx="144" cy="83" r="4" fill="#ff63d8"/>` : '');
+ const ear=P('M142 72Q130 34 144 14Q166 30 170 60Z',F)+P('M147 60Q140 40 147 28Q159 40 162 56Z','#f4a6a0')+P('M137 32Q137 20 144 14Q153 20 157 27Q146 25 137 32Z',K);
+ const head = '<g class="fq-ear" style="transform-origin:156px 62px">'+ear+'</g><g transform="translate(352 0) scale(-1 1)">'+ear+'</g>'
+  + P('M176 46C208 46 224 66 223 86L231 97L219 99C212 115 196 121 176 121C156 121 140 115 133 99L121 97L129 86C128 66 144 46 176 46Z',F)
+  + P('M133 91Q153 85 165 95Q171 100 176 93Q181 100 187 95Q199 85 219 91L219 99C212 115 196 121 176 121C156 121 140 115 133 99Z',C)
+  + eye(158,80,1)+eye(194,80,1)
+  + '<g fill="#ff7f8a" opacity=".55"><ellipse cx="143" cy="96" rx="8" ry="5"/><ellipse cx="209" cy="96" rx="8" ry="5"/></g>'
+  + P('M170 96Q176 93 182 96Q181 101 176 104Q171 101 170 96Z','#140b08')
+  + line('M176 104v3q-4 6-10 2M176 107q4 6 10 2','#5b3426',1.6)
+  + (headphones ? line('M134 74C132 30 220 30 218 74','#00e5ff',6)+[124,210].map(x=>`<rect x="${x}" y="68" width="18" height="28" rx="9" fill="#07111d" stroke="#00e5ff" stroke-width="3"/>`).join('') : '');
  let body;
  if(pose==='walk') body = `<g class="fq-tail" style="transform-origin:74px 122px">${P('M76 112C52 100 14 100 4 138C0 158 12 172 26 169C34 150 56 146 84 138Z',F)}${P('M4 138C0 158 12 172 26 169Q28 160 38 152L26 154L30 144L16 150L18 139Z',C)}${fur(70,110,30,100,10,136,18,-10,6)}${fur(78,134,44,140,24,162,12,-9,6)}</g>`
   + leg(92,true,-.3)+leg(150,true,-.9)
@@ -37,7 +37,7 @@ function fox(m, headphones=false, pose){
   body = `<g class="fx-tl" style="transform-origin:70px 164px">${P('M74 156C44 140 6 148 8 170C22 188 58 182 82 172Z',F)}${P('M8 170C12 178 22 182 34 182L30 174L38 172L24 166L28 160L10 160Z',C)}</g>`
   + paw(84,150,62,112,S,'fx-kb')+paw(150,146,128,100,S,'fx-fa')
   + P('M62 158C66 130 100 124 132 130C166 134 184 154 172 172Q120 186 76 176Q60 170 62 158Z',F)+P('M76 148C92 128 140 128 158 146Q136 162 108 158Q88 158 76 148Z',C)
-  + `<g transform="translate(362 56) scale(-1 1)"><g class="fx-eyes">${head}</g></g>`
+  + `<g transform="translate(6 56)"><g class="fx-eyes">${head}</g></g>`
   + paw(96,156,78,118,F,'fx-ka')
   + `<g class="fx-toss">${FoxxAnimations.yarn(112,88,24)}</g>`
   + paw(138,152,130,102,F,'fx-fb')

@@ -75,8 +75,14 @@ else app.whenReady().then(async()=>{
   petX=a.x+Math.round((a.width-petWidth)/2);
   pet=new BrowserWindow({width:petWidth,height:petHeight,x:petX,y:a.y+a.height-petHeight,transparent:true,frame:false,alwaysOnTop:true,skipTaskbar:true,resizable:false,hasShadow:false,backgroundColor:'#00000000',show:false});
   attachDiagnostics(pet,'Desktop pet');
-  let petMoving=false;
-  pet.on('page-title-updated',(e,title)=>{const [pose,lang]=title.split('|');petMoving=pose==='walk';if(lang&&tray){const t=(en,pl)=>lang==='pl'?pl:en;const m=tray.menuRef;if(m){const l=[t('Open quests','Otwórz questy'),t('Desktop companion','Lisek na pulpicie'),t('Launch on startup','Uruchamiaj z systemem'),t('Quit Foxx','Zamknij Foxx')];m.items.forEach((i,n)=>i.label=l[n]);tray.setContextMenu(m)}}});
+  let petMoving=false,run=null;
+  const place=x=>{const b=pet.getBounds(),a=screen.getDisplayMatching(b).workArea;pet.setBounds({x:Math.round(x),y:a.y+a.height-petHeight,width:petWidth,height:petHeight},false)};
+  const stopRun=()=>{if(!run)return;clearInterval(run.timer);run=null;place(petX)};
+  const startRun=()=>{if(run)return;const a=screen.getDisplayMatching(pet.getBounds()).workArea,dir=petX+petWidth/2>a.x+a.width/2?-1:1,room=Math.min(320,dir>0?a.x+a.width-petWidth-8-petX:petX-a.x-8),t0=Date.now();
+   run={timer:setInterval(()=>{const k=(Date.now()-t0)/8000;if(k>=1||!pet||pet.isDestroyed())return stopRun();place(petX+dir*Math.max(0,room)*Math.sin(Math.PI*k))},30)}};
+  pet.on('page-title-updated',(e,title)=>{const [pose,lang]=title.split('|');petMoving=pose==='walk';
+   // zabawa: okno biegnie w bok i wraca dokładnie tam, skąd ruszyło
+   if(pose==='play')startRun();else stopRun();if(lang&&tray){const t=(en,pl)=>lang==='pl'?pl:en;const m=tray.menuRef;if(m){const l=[t('Open quests','Otwórz questy'),t('Desktop companion','Lisek na pulpicie'),t('Launch on startup','Uruchamiaj z systemem'),t('Quit Foxx','Zamknij Foxx')];m.items.forEach((i,n)=>i.label=l[n]);tray.setContextMenu(m)}}});
   pet.once('ready-to-show',()=>{
    pet.show();
    // Patrol the usable bottom edge and turn around at both ends.
