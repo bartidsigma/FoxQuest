@@ -6,7 +6,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 #fox{position:absolute;inset:0;display:grid;place-items:end center;cursor:grab;filter:drop-shadow(0 8px 12px #02071199);transform-origin:center bottom}
 #fox svg{display:block;width:100%;height:100%;overflow:visible}
 #fox>svg{animation:fade .35s}@keyframes fade{from{opacity:.2}}
-#fox.flip{transform:scaleX(-1)}
+#fox.flip{transform:scaleX(-1)}#fox.flip.playing{transform:none}
 #dock{position:absolute;top:7px;left:50%;transform:translate(-50%,-5px);display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #2d6478;border-radius:20px;background:rgba(5,12,23,.86);box-shadow:0 5px 22px #00d9ff24;opacity:0;transition:.18s;white-space:nowrap}
 body:hover #dock,body:focus-within #dock{opacity:1;transform:translate(-50%,0)}
 #dock span{color:#b8d5e4;font-weight:700;letter-spacing:.1em;font-size:9px}
@@ -23,7 +23,7 @@ button:hover{border-color:#ff63d8;color:#fff;box-shadow:0 0 12px #ff63d833}
 const foxEl=document.getElementById('fox');let mood,pose='walk',until=0,shown;
 // lisek na zmianę spaceruje i przysiada; tytuł okna mówi main.js, czy ma przesuwać okno
 let petUntil=0,lastHeart=0,playUntil=0;
-const PLAY_MS=14000,calm=matchMedia('(prefers-reduced-motion: reduce)');
+const PLAY_MS=18000,calm=matchMedia('(prefers-reduced-motion: reduce)');
 function tick(){let db={};try{db=JSON.parse(localStorage.getItem('foxquest'))||{}}catch(e){}
  const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');mood=db.moods?.[key];
  const fa=db.focusActive,focusing=!!fa&&!fa.paused&&fa.endAt>Date.now();if(typeof idle!=='undefined')idle.setFocus(focusing);
@@ -32,8 +32,8 @@ function tick(){let db={};try{db=JSON.parse(localStorage.getItem('foxquest'))||{
  else if(mood!=null&&mood<25){pose='sleep';until=0;playUntil=0}
  else if(Date.now()<playUntil){pose='sit';until=playUntil} // siedzi, więc main.js nie przesuwa okna
  else if(Date.now()>until){pose=pose==='walk'?'sit':'walk';until=Date.now()+(pose==='walk'?9000+Math.random()*9000:3000+Math.random()*4000)}
- const playing=Date.now()<playUntil,state=pose+mood+LANG()+playing;if(state!==shown){shown=state;foxEl.innerHTML=playing?FoxxAnimations.play(mood,true):fox(mood,true,pose);
-  if(!playing)FoxxAnimations.decorate(foxEl.querySelector('svg'));document.title=pose+'|'+LANG()}}
+ const playing=Date.now()<playUntil,state=pose+mood+LANG()+playing;if(state!==shown){shown=state;foxEl.innerHTML=playing?FoxxAnimations.play(mood,true,screenX+innerWidth/2>screen.availWidth/2?-1:1):fox(mood,true,pose);
+  if(!playing)FoxxAnimations.decorate(foxEl.querySelector('svg'));foxEl.classList.toggle('playing',playing);document.title=(playing?'play':pose)+'|'+LANG()}}
 const LANG=()=>{try{return localStorage.getItem('foxquest-lang')||'pl'}catch(e){return 'pl'}};
 // najechanie lub ruch myszką po lisku = głaskanie: staje, mruży oczy i puszcza serduszka
 function stroke(){petUntil=Date.now()+1800;tick();if(Date.now()-lastHeart<350)return;lastHeart=Date.now();
