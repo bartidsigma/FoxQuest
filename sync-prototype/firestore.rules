@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validTask(taskId) {
+      return request.resource.data.keys().hasOnly([
+          'id', 'title', 'completed', 'revision',
+          'updatedAt', 'deleted', 'lastOperationId'
+        ])
+        && request.resource.data.keys().hasAll([
+          'id', 'title', 'completed', 'revision',
+          'updatedAt', 'deleted', 'lastOperationId'
+        ])
+        && request.resource.data.id == taskId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.completed is bool
+        && request.resource.data.revision is int
+        && request.resource.data.revision > 0
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.deleted is bool
+        && request.resource.data.lastOperationId is string;
+    }
+
+    function validOperation() {
+      return request.resource.data.keys().hasOnly([
+          'taskId', 'appliedAt', 'resultingRevision'
+        ])
+        && request.resource.data.keys().hasAll([
+          'taskId', 'appliedAt', 'resultingRevision'
+        ])
+        && request.resource.data.taskId is string
+        && request.resource.data.appliedAt is timestamp
+        && request.resource.data.resultingRevision is int
+        && request.resource.data.resultingRevision > 0;
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validTask(taskId);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/operations/{operationId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && validOperation();
+      allow update, delete: if false;
+    }
+  }
+}
