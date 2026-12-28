@@ -3,12 +3,12 @@
 // Jedna scena CSS na 14 s: SVG powstaje raz, a fazy (podejście, siad, plecy, siad) tylko się przenikają.
 const CSS=`
 .fx-p{opacity:0;animation:18s linear both}
-.fx-walk{animation-name:fx-walk}.fx-sit{animation-name:fx-sit}.fx-back{animation-name:fx-back;transform-origin:120px 178px}.fx-ground{animation:18s both fx-ground}
+.fx-walk{animation-name:fx-walk}.fx-sit{animation-name:fx-sit;transform-origin:120px 178px}.fx-back{animation-name:fx-back;transform-origin:120px 178px}.fx-ground{animation:18s both fx-ground}
 .fx-walk .fq-hip,.fx-walk .fq-knee{animation-duration:.45s}.fx-walk .fq-bob,.fx-walk .fq-head{animation-duration:.22s}
 .fx-face{transform-origin:120px 100px;animation:18s steps(1) both}.fx-hop{animation:fx-hop .45s ease-in-out infinite alternate}
 @keyframes fx-walk{0%,44%{opacity:1}46%,100%{opacity:0}}
-@keyframes fx-sit{0%,43%{opacity:0}46%,52%{opacity:1}55%,85%{opacity:0}89%,100%{opacity:1}}
-@keyframes fx-back{0%,52%{opacity:0;transform:rotate(-14deg) scale(.96,.9)}56%,84%{opacity:1;transform:none}89%,100%{opacity:0;transform:rotate(-10deg) scale(.96,.9)}}
+@keyframes fx-sit{0%,43%{opacity:0;transform:none}46%,52%{opacity:1;transform:none}54%,86%{opacity:0;transform:scale(1.06,.82)}89%,100%{opacity:1;transform:none}}
+@keyframes fx-back{0%,54%{opacity:0;transform:rotate(-8deg) scale(1.04,.86)}56%,84%{opacity:1;transform:none}86%,100%{opacity:0;transform:rotate(-8deg) scale(1.04,.86)}}
 @keyframes fx-ground{0%,54%{opacity:1}56%,85%{opacity:0}88%,100%{opacity:1}}
 @keyframes fx-hop{to{transform:translateY(-12px)}}
 .fx-anim-look{animation:fx-look 7s ease-in-out infinite}
